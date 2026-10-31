@@ -159,6 +159,10 @@ export default async function QbankComparisonGuide() {
           <Link href="/guides/best-usmle-question-bank" className="font-semibold text-text underline decoration-brand-strong decoration-2 underline-offset-4">
             the best USMLE question bank in 2026
           </Link>
+          ; for budget banks too, see{" "}
+          <Link href="/guides/cheap-usmle-question-bank" className="font-semibold text-text underline decoration-brand-strong decoration-2 underline-offset-4">
+            the cheapest USMLE question banks
+          </Link>
           .
         </p>
       </Section>

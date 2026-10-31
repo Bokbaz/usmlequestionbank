@@ -47,6 +47,7 @@ const COLS: { title: string; links: { href: string; label: string }[] }[] = [
     title: "Compare",
     links: [
       { href: "/guides/best-usmle-question-bank", label: "Best USMLE question bank 2026" },
+      { href: "/guides/cheap-usmle-question-bank", label: "Cheapest USMLE question banks" },
       { href: "/compare/uworld-alternatives", label: "UWorld alternatives" },
       { href: "/compare/amboss-alternatives", label: "AMBOSS alternatives" },
       { href: "/compare/kaplan-alternatives", label: "Kaplan Qbank alternatives" },

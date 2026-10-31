@@ -211,6 +211,10 @@ export default async function BestQbankGuide() {
               <strong>Argonaut:</strong> {a.price} once for both exams. It never renews, so a delayed exam date costs nothing.
             </li>
           </ul>
+          <p>
+            Budget banks such as TrueLearn, Lecturio and iatroX are priced in{" "}
+            <Link href="/guides/cheap-usmle-question-bank">the cheapest USMLE question banks for Step 1 and Step 2 CK</Link>.
+          </p>
         </Prose>
         <div className="mt-10">
           <InlineCta a={a} title={`Both exams for ${a.price}, once.`} />

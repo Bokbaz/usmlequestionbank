@@ -58,25 +58,37 @@ export function argonautBank(a: ArgonautFacts): Bank {
 const LINK = "font-semibold text-text underline decoration-brand-strong decoration-2 underline-offset-4";
 
 // Who wrote the page and where the facts came from: the first thing after the summary.
-export function Disclosure({ sources }: { sources: Source[] }) {
+export function Disclosure({
+  sources,
+  checked = CHECKED,
+  owners = "UWorld, AMBOSS, Kaplan and USMLE-Rx",
+  note,
+}: {
+  sources: Source[];
+  checked?: string;
+  /** The other brands named on the page, for the trademark line. */
+  owners?: string;
+  /** Any exception to the check date, in one sentence. */
+  note?: string;
+}) {
   return (
     <Section eyebrow="Disclosure" title="Who wrote this, and how" split={false}>
       <div className="grid max-w-[72ch] gap-4 text-[16.5px] leading-relaxed text-muted">
         <p>
           The Argonaut editorial team wrote this page, and we sell Argonaut. To keep it fair, every fact about another bank is taken from that
-          company&apos;s own website on {CHECKED} and linked below, we say where other banks beat us, and there are no affiliate links. Prices change: check
-          each site before you buy.
+          company&apos;s own website on {checked} and linked below, we say where other banks beat us, and there are no affiliate links.{note ? ` ${note}` : ""}{" "}
+          Prices change: check each site before you buy.
         </p>
         <p>
           How our own questions are made is set out in our{" "}
           <Link href="/editorial-policy" className={LINK}>
             editorial policy
           </Link>
-          . UWorld, AMBOSS, Kaplan and USMLE-Rx are trademarks of their owners; Argonaut is not affiliated with any of them.
+          . {owners} are trademarks of their owners; Argonaut is not affiliated with any of them.
         </p>
       </div>
       <SourceNote className="mt-6">
-        Sources, checked {CHECKED}:{" "}
+        Sources, checked {checked}:{" "}
         {sources.map((s, i) => (
           <span key={s.url}>
             <a href={s.url} target="_blank" rel="noreferrer">
@@ -247,6 +259,7 @@ export function BankProfile({
   pros,
   cons,
   source,
+  checked = CHECKED,
   children,
   id,
 }: {
@@ -258,6 +271,7 @@ export function BankProfile({
   pros: string[];
   cons: string[];
   source?: Source;
+  checked?: string;
   children?: React.ReactNode;
   id?: string;
 }) {
@@ -283,7 +297,7 @@ export function BankProfile({
           <a href={source.url} target="_blank" rel="noreferrer">
             {source.label}
           </a>
-          , checked {CHECKED}.
+          , checked {checked}.
         </SourceNote>
       )}
     </article>

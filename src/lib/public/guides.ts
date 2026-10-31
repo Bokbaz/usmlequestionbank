@@ -23,6 +23,16 @@ export const GUIDES: Guide[] = [
     updated: "2026-10-11",
   },
   {
+    path: "/guides/cheap-usmle-question-bank",
+    title: "Cheap USMLE Question Banks 2026: Step 1 & Step 2 CK Priced",
+    h1: "The cheapest USMLE question banks in 2026, for Step 1 and Step 2 CK",
+    description:
+      "Cheap USMLE question banks for Step 1 and Step 2 CK, priced from free to $749: 11 options with cost per question, hidden renewals and dated sources.",
+    summary: "Step 1 and Step 2 CK Qbanks from free to $749, with what the price leaves out.",
+    published: "2026-10-31",
+    updated: "2026-10-31",
+  },
+  {
     path: "/guides/usmle-exam-interface",
     title: "2026 USMLE Exam Format: 30-Minute Blocks Explained",
     h1: "The 2026 USMLE exam format, explained",
