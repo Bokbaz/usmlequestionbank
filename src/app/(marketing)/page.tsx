@@ -14,6 +14,7 @@ import { NuggetDemo } from "@/components/marketing/nugget-demo";
 import { LibraryDemo } from "@/components/marketing/library-demo";
 import { DailyTeaser } from "@/components/marketing/daily-teaser";
 import { PricingTable } from "@/components/marketing/pricing-table";
+import { Testimonials } from "@/components/marketing/testimonials";
 import { Faq, PRODUCT_FAQ } from "@/components/marketing/faq";
 import { Ruler } from "@/components/marketing/ruler";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -152,6 +153,8 @@ export default async function HomePage() {
           </div>
           <Ruler id="ruler-hero" className="relative block text-on-brand/50" />
         </section>
+
+        <Testimonials />
 
         {/* Why Argonaut: the three selling points, straight after the hero */}
         <section className="bg-bg">

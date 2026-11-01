@@ -381,6 +381,11 @@
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
+/* Testimonial strips: each copy slides its own width, so the loop is seamless. */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
 /* Hero scanner: a hairline sweeping the telemetry grid. */
 @keyframes scan {
   0% { transform: translateX(-10vw); opacity: 0; }
