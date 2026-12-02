@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { ClaimPractice } from "@/components/app/claim-practice";
 import { MobileTopbar, Sidebar } from "@/components/app/sidebar";
 import { effectivePlan, getProfile, getUser } from "@/lib/auth";
 import { NOINDEX } from "@/lib/seo/metadata";
@@ -20,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   };
   return (
     <div className="flex min-h-svh bg-bg">
+      <ClaimPractice />
       <Sidebar user={shellUser} />
       <div className="min-w-0 flex-1">
         <MobileTopbar user={shellUser} />

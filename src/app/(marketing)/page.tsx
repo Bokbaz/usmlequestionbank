@@ -84,6 +84,60 @@ const BANK_FACTS = [
   { t: "Keyboard first", d: "A to E to answer, N and P to move, M to mark." },
 ];
 
+const PILLARS = [
+  {
+    t: "Question banks",
+    d: "Exam-style questions for both exams, with every answer choice explained.",
+    links: [
+      { href: EXAMS.step1.bankPath, label: "Step 1 question bank" },
+      { href: EXAMS.step2ck.bankPath, label: "Step 2 CK question bank" },
+      { href: "/usmle-questions-by-subject", label: "Questions by subject" },
+    ],
+  },
+  {
+    t: "Free practice",
+    d: "Timed or tutor blocks with results by subject. No account needed.",
+    links: [
+      { href: "/free-usmle-practice-test", label: "Free practice test" },
+      { href: "/free-usmle-practice-questions", label: "Free practice questions" },
+      { href: "/daily", label: "Daily Challenge" },
+    ],
+  },
+  {
+    t: "Library",
+    d: "Short, high-yield chapters on every topic the bank tests.",
+    links: [
+      { href: "/library", label: "Browse the Library" },
+      { href: "/features/medical-library", label: "How the Library works" },
+    ],
+  },
+  {
+    t: "Guides",
+    d: "Registration, fees, eligibility, IMG routes and study plans.",
+    links: [
+      { href: "/guides/usmle-step-1-registration", label: "Step 1 registration" },
+      { href: "/guides/usmle-for-international-medical-graduates", label: "USMLE for IMGs" },
+      { href: "/guides", label: "All guides" },
+    ],
+  },
+  {
+    t: "Study tools",
+    d: "ARGO adaptive practice, analytics, spaced repetition and flashcards.",
+    links: [
+      { href: "/features/argo/demo", label: "ARGO interactive demo" },
+      { href: "/features", label: "All features" },
+    ],
+  },
+  {
+    t: "Comparisons",
+    d: "Argonaut against UWorld, AMBOSS, Kaplan and USMLE-Rx, with dated sources.",
+    links: [
+      { href: "/guides/usmle-question-bank-comparison", label: "Question bank comparison" },
+      { href: "/compare/uworld-alternatives", label: "UWorld alternatives" },
+    ],
+  },
+];
+
 export default async function HomePage() {
   const { daily, leaders, stats } = await getData();
 
@@ -112,7 +166,13 @@ export default async function HomePage() {
                     {formatUsd(OFFERS.access.amountUsd)} lifetime access
                   </Link>
                 </div>
-                <p className="mt-3 text-sm text-on-brand-muted">No credit card required</p>
+                <p className="mt-3 text-sm text-on-brand-muted">
+                  No credit card required. Or{" "}
+                  <Link href="/free-usmle-practice-test" className="font-semibold text-on-brand underline decoration-on-brand/60 underline-offset-4">
+                    take a free practice test
+                  </Link>{" "}
+                  without an account.
+                </p>
               </div>
               <ExampleStudyProfile />
             </div>
@@ -155,6 +215,7 @@ export default async function HomePage() {
               <ExamDemo />
               <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[15px] font-bold">
                 {[
+                  { href: "/free-usmle-practice-test", label: "Take a free practice test" },
                   { href: "/free-usmle-practice-questions", label: "Try a free question" },
                   { href: "/editorial-policy", label: "How we write and review questions" },
                   { href: "/guides/usmle-exam-interface", label: "The 2026 exam format" },
@@ -209,6 +270,10 @@ export default async function HomePage() {
                   Example data. Dashed lines mark ARGO sessions.{" "}
                   <Link href="/features/argo" className="font-semibold text-on-ink underline decoration-signal underline-offset-4 hover:text-signal">
                     How ARGO picks your next questions
+                  </Link>{" "}
+                  ·{" "}
+                  <Link href="/features/argo/demo" className="font-semibold text-on-ink underline decoration-signal underline-offset-4 hover:text-signal">
+                    Try the interactive demo
                   </Link>
                 </p>
               </Reveal>
@@ -235,6 +300,30 @@ export default async function HomePage() {
               <p className="max-w-[52ch] text-[17px] leading-relaxed text-muted">See how Argonaut, UWorld, AMBOSS, Kaplan and USMLE-Rx compare on price, exam coverage and adaptive practice.</p>
               <Link href="/guides/usmle-question-bank-comparison" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-strong underline underline-offset-4">See the comparison <ArrowRight className="size-4" aria-hidden /></Link>
             </div>
+          </div>
+        </section>
+
+        {/* Every part of the site, one click from the homepage. */}
+        <section className="border-t border-border bg-bg">
+          <div className="mx-auto max-w-[1320px] px-5 py-14 md:px-8 md:py-20">
+            <h2 className="display text-[clamp(32px,4vw,56px)] font-bold">Start anywhere</h2>
+            <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              {PILLARS.map((p) => (
+                <li key={p.t} className="border-t border-text pt-4">
+                  <h3 className="text-[18px] font-bold">{p.t}</h3>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{p.d}</p>
+                  <ul className="mt-3 grid gap-1.5 text-[15px] font-semibold">
+                    {p.links.map((l) => (
+                      <li key={l.href}>
+                        <Link href={l.href} className="inline-flex items-center gap-1.5 underline decoration-brand-strong underline-offset-4 hover:decoration-text">
+                          {l.label} <ArrowRight className="size-3.5" aria-hidden />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

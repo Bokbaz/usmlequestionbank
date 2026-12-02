@@ -4,7 +4,7 @@ import { QuestionsBySystem, questionTitle } from "@/components/practice/question
 import { JsonLd } from "@/components/seo/json-ld";
 import { EXAMS, type ExamKey } from "@/lib/exams";
 import { getBankStats, getPublicQuestions } from "@/lib/public/content";
-import { hubsFor } from "@/lib/public/hubs";
+import { indexableHubs } from "@/lib/public/hub-status";
 import { breadcrumbs, faqPage, itemList, webPage } from "@/lib/seo/schema";
 
 export const FREE_COPY: Record<ExamKey, { title: string; h1: string; description: string; angle: string }> = {
@@ -27,7 +27,8 @@ export const FREE_COPY: Record<ExamKey, { title: string; h1: string; description
 export async function FreeCollection({ exam: key }: { exam: ExamKey }) {
   const exam = EXAMS[key];
   const copy = FREE_COPY[key];
-  const [stats, all] = await Promise.all([getBankStats(), getPublicQuestions()]);
+  const [stats, all, statuses] = await Promise.all([getBankStats(), getPublicQuestions(), indexableHubs()]);
+  const hubs = statuses.filter((h) => h.hub.exam === key);
   const questions = all.filter((q) => q.exam === key);
   const s = stats.exams[key];
   const systems = new Set(questions.map((q) => q.system.slug)).size;
@@ -84,7 +85,7 @@ export async function FreeCollection({ exam: key }: { exam: ExamKey }) {
       <Section tone="surface" eyebrow="Go deeper" title={`Practice ${exam.name} by subject`}>
         <LinkRows
           items={[
-            ...hubsFor(key).map((h) => ({ href: h.path, title: h.h1.replace(/^USMLE /, ""), body: `${h.outline.share} of the exam on the official outline` })),
+            ...hubs.map(({ hub: h, total }) => ({ href: h.path, title: h.h1.replace(/^USMLE /, ""), body: `${total} questions${h.outline ? `, ${h.outline.share} of the exam on the official outline` : ""}` })),
             { href: exam.bankPath, title: `The full ${exam.name} question bank`, body: `${s.total.toLocaleString("en-US")} questions, tutor and timed modes, ARGO` },
             { href: "/library", title: "The high-yield Library", body: `${stats.freeChapters} free chapters to read before or after a block` },
           ]}

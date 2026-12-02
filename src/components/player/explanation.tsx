@@ -19,6 +19,7 @@ export function Explanation({
   showArticleLink = true,
   celebrate = false,
   streak = 0,
+  guest = false,
 }: {
   item: PlayerItem;
   review: ReviewPayload;
@@ -28,6 +29,8 @@ export function Explanation({
   celebrate?: boolean;
   /** Correct answers in a row, counting this one. Shown from 2. */
   streak?: number;
+  /** Free practice without an account: no flashcards (they need an account). */
+  guest?: boolean;
 }) {
   const selected = item.options.find((o) => o.id === item.state.selected_option_id);
   const isCorrect = selected?.id === review.correct_option_id;
@@ -155,7 +158,7 @@ export function Explanation({
             </Link>
           </Button>
         )}
-        {item.question_id && (
+        {item.question_id && !guest && (
           <Button variant="secondary" size="sm" onClick={addFlashcard} loading={saving} disabled={saved}>
             {saved ? <Check className="size-4" strokeWidth={3} /> : <Layers3 className="size-4" />} {saved ? "In your flashcards" : "Add to flashcards"}
           </Button>

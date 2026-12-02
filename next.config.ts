@@ -62,6 +62,8 @@ const nextConfig: NextConfig = {
         destination: `${CANONICAL}/:path`,
         permanent: true,
       },
+      // Adaptive learning is what ARGO does; one page covers it rather than two competing ones.
+      { source: "/features/adaptive-learning", destination: "/features/argo", permanent: true },
     ];
   },
 };

@@ -1,10 +1,10 @@
 // The two exams the bank covers, with their public URLs and the official exam format.
-// Official figures are from usmle.org, checked 11 October 2026. Update OFFICIAL_CHECKED when
+// Official figures are from usmle.org, checked 2 December 2026. Update OFFICIAL_CHECKED when
 // you re-check them, and keep every page that quotes them reading from here.
 
 export type ExamKey = "step1" | "step2ck";
 
-export const OFFICIAL_CHECKED = "11 October 2026";
+export const OFFICIAL_CHECKED = "2 December 2026";
 
 export const USMLE_SOURCES = {
   format: "https://www.usmle.org/test-delivery-software-updates-step-2-ck-and-step-1-coming-may-2026",

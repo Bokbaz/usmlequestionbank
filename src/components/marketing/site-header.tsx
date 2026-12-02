@@ -9,14 +9,15 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
-// Plain links so crawlers see every public entry point (audit A18): both exams, free practice,
-// the Library, ARGO and pricing.
+// Plain links so crawlers see every public entry point: both banks, free practice, the Library,
+// guides, ARGO and pricing (the six pillars, with comparisons inside Guides).
 const NAV = [
   { href: "/usmle-step-1-question-bank", label: "Step 1" },
   { href: "/usmle-step-2-ck-question-bank", label: "Step 2 CK" },
+  { href: "/free-usmle-practice-test", label: "Free test" },
   { href: "/free-usmle-practice-questions", label: "Free questions" },
-  { href: "/daily", label: "Daily" },
   { href: "/library", label: "Library" },
+  { href: "/guides", label: "Guides" },
   { href: "/features/argo", label: "ARGO" },
   { href: "/pricing", label: "Pricing" },
 ];

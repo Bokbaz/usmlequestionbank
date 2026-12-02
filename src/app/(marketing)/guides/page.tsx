@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { ContentPage, CtaBand, LinkRows, PageHero, Section } from "@/components/marketing/content";
 import { JsonLd } from "@/components/seo/json-ld";
-import { GUIDES } from "@/lib/public/guides";
+import { GUIDE_GROUPS, GUIDES, type GuideGroup } from "@/lib/public/guides";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbs, itemList, webPage } from "@/lib/seo/schema";
 
 const PATH = "/guides";
-const TITLE = "USMLE Study Guides: Exam Format, Study Plans and Qbanks";
+const TITLE = "USMLE Guides: Registration, Fees, IMGs, Study Plans and Qbanks";
 const DESCRIPTION =
-  "Practical USMLE guides: the 2026 exam format, Step 1 and Step 2 CK study plans, how to review Qbank questions and how the major question banks compare.";
+  "Practical USMLE guides: registering for Step 1 and Step 2 CK, fees, eligibility, the IMG route by country, study plans and how the question banks compare.";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH, ownImage: true });
 
@@ -23,11 +23,13 @@ export default function GuidesIndex() {
         crumbs={crumbs}
         eyebrow="Guides"
         title="USMLE study guides"
-        lead={<p>Short, practical guides to the exam and to studying for it. Every fact about the exam links to its official source.</p>}
+        lead={<p>Short, practical guides to registering for the exam, the route for international graduates, and studying for it. Every fact about the exam links to its official source.</p>}
       />
-      <Section eyebrow="All guides" title="Read these first" split={false}>
-        <LinkRows items={GUIDES.map((g) => ({ href: g.path, title: g.h1, body: g.summary }))} />
-      </Section>
+      {(Object.keys(GUIDE_GROUPS) as GuideGroup[]).map((k, i) => (
+        <Section key={k} id={k} tone={i % 2 ? "surface" : "bg"} title={GUIDE_GROUPS[k].title} intro={<p>{GUIDE_GROUPS[k].intro}</p>}>
+          <LinkRows items={GUIDES.filter((g) => g.group === k).map((g) => ({ href: g.path, title: g.h1, body: g.summary }))} />
+        </Section>
+      ))}
       <CtaBand
         title="Then put it into practice."
         body="Free Step 1 and Step 2 CK questions with full explanations. No account needed."

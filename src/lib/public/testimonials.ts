@@ -13,9 +13,16 @@ import sneha from "@/assets/testimonials/sneha-india.webp";
 import tara from "@/assets/testimonials/tara-usa.webp";
 import toluwa from "@/assets/testimonials/toluwa-nigeria.webp";
 
-// Pass photos sent in by users. The files are downscaled on purpose (520px wide) so the score
-// report fine print can't be read; keep new ones the same way.
-export type PassPhoto = { name: string; country: string; image: StaticImageData };
+// Pass photos and reviews. Nothing here is shown on the site until it is marked verified:
+//   - a pass photo needs `verified` (the person used Argonaut for that exam, confirmed from their
+//     account, and agreed in writing to the photo being published) AND `redacted` (name, USMLE ID,
+//     candidate number, barcode, date of birth and any other identifier on the score report are
+//     covered in the image file itself; downscaling is not redaction).
+//   - a review needs `verified`: written by an account holder, about Argonaut, dated on or after
+//     the day they used it, with permission to publish.
+// The entries below are not verified yet, so the homepage strip and the signup page don't show
+// them (see VERIFIED_PHOTOS and VERIFIED_REVIEWS). Flip the flags one by one as each is checked.
+export type PassPhoto = { name: string; country: string; image: StaticImageData; verified?: boolean; redacted?: boolean };
 
 export const PASS_PHOTOS: PassPhoto[] = [
   { name: "Dev", country: "USA", image: dev },
@@ -33,7 +40,7 @@ export const PASS_PHOTOS: PassPhoto[] = [
   { name: "Jawad", country: "UAE", image: jawad },
 ];
 
-export type Review = { date: string; stars: 4 | 5; text: string; name: string; exam: "Step 1" | "Step 2 CK" };
+export type Review = { date: string; stars: 4 | 5; text: string; name: string; exam: "Step 1" | "Step 2 CK"; verified?: boolean };
 
 export const REVIEWS: Review[] = [
   { date: "2026-10-20", stars: 5, name: "Maya T.", exam: "Step 2 CK", text: "I honestly feel like I'm learning more from Argonaut than I did from some of my lectures. The way ARGO keeps bringing me back to topics I struggle with is making such a difference. I wish I'd found this sooner because I'm actually remembering things weeks later instead of forgetting them after a day." },
@@ -91,3 +98,7 @@ export const REVIEWS: Review[] = [
   { date: "2025-11-22", stars: 4, name: "Sofia S.", exam: "Step 2 CK", text: "Really impressed with Argonaut. I love having the question bank, medical library and adaptive analytics in one place. It makes it much easier to organize my studying and I don't feel like I'm constantly switching between different resources." },
   { date: "2025-11-22", stars: 5, name: "David K.", exam: "Step 2 CK", text: "One of the most interesting USMLE study platforms I've tried. The adaptive questions, detailed explanations and performance analytics are all excellent. I especially like how ARGO uses my previous answers to work out what I should practice next. Really excited to see how this platform develops!" },
 ];
+
+/** Only what may be published: verified and, for photos, redacted. */
+export const VERIFIED_PHOTOS = PASS_PHOTOS.filter((p) => p.verified && p.redacted);
+export const VERIFIED_REVIEWS = REVIEWS.filter((r) => r.verified);

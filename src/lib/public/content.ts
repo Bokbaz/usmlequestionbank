@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { EXAMS, type ExamKey } from "@/lib/exams";
 import { slugify } from "@/lib/library/compose";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { MedicalReview } from "./authors";
 
 // Everything anonymous visitors and crawlers can read, fetched on the server with the service
 // role and filtered here, in one file, so the rules are easy to review:
@@ -131,6 +132,7 @@ type BankRow = {
   topic_id: number | null;
   is_free: boolean;
   is_nugget: boolean;
+  lead_in: string;
   created_at: string;
   updated_at: string;
 };
@@ -140,14 +142,14 @@ const getBankRows = cached(async (): Promise<BankRow[]> => {
   const rows = await all<BankRow & { exam: string }>((a, b) =>
     sb
       .from("questions")
-      .select("id, code, exam, system_id, discipline_id, competency_id, category_id, topic_id, is_free, is_nugget, created_at, updated_at")
+      .select("id, code, exam, system_id, discipline_id, competency_id, category_id, topic_id, is_free, is_nugget, lead_in, created_at, updated_at")
       .eq("status", "published")
       .is("owner_id", null)
       .order("code")
       .range(a, b),
   );
   return rows.filter((r): r is BankRow => r.exam === "step1" || r.exam === "step2ck");
-}, "public-bank-rows-v2");
+}, "public-bank-rows-v3");
 
 type PastDaily = { day: string; number: number; questionId: string };
 
@@ -322,16 +324,30 @@ export type ChapterSummary = {
   exams: ExamKey[];
   topicId: number | null;
   updatedAt: string;
+  /** Set while the current text carries a completed medical review (cleared by any edit). */
+  review: MedicalReview | null;
 };
 
 export const getLibraryCatalog = cached(async (): Promise<ChapterSummary[]> => {
   const sb = createAdminClient();
   const [articles, links, rows, tax] = await Promise.all([
-    all<{ id: number; slug: string; title: string; summary: string | null; system_id: number; topic_id: number | null; is_free: boolean; reading_minutes: number; updated_at: string }>(
+    all<{
+      id: number;
+      slug: string;
+      title: string;
+      summary: string | null;
+      system_id: number;
+      topic_id: number | null;
+      is_free: boolean;
+      reading_minutes: number;
+      updated_at: string;
+      reviewed_by: string | null;
+      reviewed_at: string | null;
+    }>(
       (a, b) =>
         sb
           .from("library_articles")
-          .select("id, slug, title, summary, system_id, topic_id, is_free, reading_minutes, updated_at")
+          .select("id, slug, title, summary, system_id, topic_id, is_free, reading_minutes, updated_at, reviewed_by, reviewed_at")
           .eq("status", "published")
           .order("id")
           .range(a, b),
@@ -364,10 +380,11 @@ export const getLibraryCatalog = cached(async (): Promise<ChapterSummary[]> => {
         exams: (["step1", "step2ck"] as ExamKey[]).filter((e) => qs.some((q) => q.exam === e)),
         topicId: a.topic_id,
         updatedAt: a.updated_at,
+        review: a.reviewed_by === "dr-jan" && a.reviewed_at ? { by: "dr-jan", on: a.reviewed_at } : null,
       };
     })
     .sort((a, b) => a.system.sort - b.system.sort || a.title.localeCompare(b.title));
-}, "public-library-catalog");
+}, "public-library-catalog-v2");
 
 export type Chapter = ChapterSummary & {
   /** Null for locked chapters: their text is part of Full access. */
@@ -461,21 +478,48 @@ export const getBankStats = cached(async (): Promise<BankStats> => {
 
 // ---------------------------------------------------------------- subject hubs
 
-export type HubFilter = { exam: ExamKey; systems?: string[]; disciplines?: string[] };
+/**
+ * Which bank questions a subject page covers. A question matches when ANY of the given criteria
+ * match (system, discipline, outline category or lead-in), and none of `notLeadIn`.
+ * `categories`, `leadIn` and `notLeadIn` are case-insensitive regular expressions.
+ */
+export type HubFilter = {
+  exam: ExamKey;
+  systems?: string[];
+  disciplines?: string[];
+  categories?: string;
+  leadIn?: string;
+  notLeadIn?: string;
+};
 
 export type HubData = {
   total: number;
+  /** Free (public) questions on the subject: free bank questions plus past Daily Challenges. */
+  free: number;
   topics: { name: string; n: number; chapter: ChapterSummary | null }[];
   questions: QuestionSummary[];
   chapters: ChapterSummary[];
 };
 
-export const getHubData = cached(async (filter: HubFilter): Promise<HubData> => {
-  const [rows, tax, catalog, publicQs] = await Promise.all([getBankRows(), getTaxonomy(), getLibraryCatalog(), getPublicQuestions()]);
+function hubMatcher(filter: HubFilter, tax: Taxonomy) {
   const sysIds = new Set(tax.systems.filter((s) => filter.systems?.includes(s.slug)).map((s) => s.id));
   const discIds = new Set(tax.disciplines.filter((d) => filter.disciplines?.includes(d.slug)).map((d) => d.id));
-  const matches = (r: { exam: ExamKey; system_id: number; discipline_id: number | null }) =>
-    r.exam === filter.exam && (sysIds.has(r.system_id) || (r.discipline_id != null && discIds.has(r.discipline_id)));
+  const catRe = filter.categories ? new RegExp(filter.categories, "i") : null;
+  const leadRe = filter.leadIn ? new RegExp(filter.leadIn, "i") : null;
+  const notRe = filter.notLeadIn ? new RegExp(filter.notLeadIn, "i") : null;
+  const catMatch = new Set(catRe ? tax.categories.filter((c) => catRe.test(c.name)).map((c) => c.id) : []);
+  return (r: Pick<BankRow, "exam" | "system_id" | "discipline_id" | "category_id" | "lead_in">) =>
+    r.exam === filter.exam &&
+    (sysIds.has(r.system_id) ||
+      (r.discipline_id != null && discIds.has(r.discipline_id)) ||
+      (r.category_id != null && catMatch.has(r.category_id)) ||
+      (leadRe != null && leadRe.test(r.lead_in))) &&
+    !(notRe && notRe.test(r.lead_in));
+}
+
+export const getHubData = cached(async (filter: HubFilter): Promise<HubData> => {
+  const [rows, tax, catalog, publicQs] = await Promise.all([getBankRows(), getTaxonomy(), getLibraryCatalog(), getPublicQuestions()]);
+  const matches = hubMatcher(filter, tax);
   const mine = rows.filter(matches);
   const counts = new Map<number, number>();
   for (const r of mine) if (r.topic_id != null) counts.set(r.topic_id, (counts.get(r.topic_id) ?? 0) + 1);
@@ -486,13 +530,126 @@ export const getHubData = cached(async (filter: HubFilter): Promise<HubData> => 
     .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
   const mineIds = new Set(mine.map((r) => r.id));
   const chapterIds = new Set(topics.map((t) => t.chapter?.id).filter(Boolean));
+  const questions = publicQs.filter((q) => mineIds.has(q.id));
   return {
     total: mine.length,
+    free: questions.length,
     topics,
-    questions: publicQs.filter((q) => mineIds.has(q.id)),
+    questions,
     chapters: catalog.filter((c) => chapterIds.has(c.id) && c.free),
   };
-}, "public-hub");
+}, "public-hub-v2");
+
+/** Question ids a hub covers (for the free practice test's subject filter). */
+export async function hubQuestionIds(filter: HubFilter): Promise<Set<string>> {
+  const [rows, tax] = await Promise.all([getBankRows(), getTaxonomy()]);
+  const matches = hubMatcher(filter, tax);
+  return new Set(rows.filter(matches).map((r) => r.id));
+}
+
+// ---------------------------------------------------------------- free practice test pool
+
+export type PracticeQuestion = {
+  id: string;
+  code: string;
+  exam: ExamKey;
+  path: string;
+  system: string;
+  systemSlug: string;
+  discipline: string | null;
+  topic: string | null;
+  stem: string;
+  leadIn: string;
+  media: { url: string; alt?: string }[];
+  options: { id: string; label: string; body: string }[];
+  correctOptionId: string;
+  correctLabel: string;
+  explanation: string;
+  optionExplanations: Record<string, string>;
+  objective: string | null;
+  keyConcept: string | null;
+  references: string[];
+  chapter: { slug: string; title: string } | null;
+};
+
+// Every public question with its full content, for the anonymous practice test. Only questions
+// that already have their own public page (free bank questions and past Daily Challenges) are
+// here, so a practice block never reveals anything that isn't already public. Held in memory per
+// server instance for ten minutes rather than in the data cache: the full set is over a megabyte.
+export const getPracticePool = shared(async (): Promise<PracticeQuestion[]> => {
+  const [list, catalog] = await Promise.all([getPublicQuestions(), getLibraryCatalog()]);
+  const sb = createAdminClient();
+  const ids = list.map((q) => q.id);
+  const qs = new Map<string, { stem: string; lead_in: string; media: { url: string; alt?: string }[] }>();
+  const opts = new Map<string, { id: string; label: string; body: string }[]>();
+  const keys = new Map<
+    string,
+    { correct_option_id: string; explanation: string; option_explanations: Record<string, string> | null; educational_objective: string | null; key_concept: string | null; references: string[] | null }
+  >();
+  for (let i = 0; i < ids.length; i += 100) {
+    const chunk = ids.slice(i, i + 100);
+    const [q, o, k] = await Promise.all([
+      all<{ id: string; stem: string; lead_in: string; media: { url: string; alt?: string }[] }>((a, b) =>
+        sb.from("questions").select("id, stem, lead_in, media").in("id", chunk).order("id").range(a, b),
+      ),
+      all<{ id: string; question_id: string; label: string; body: string }>((a, b) =>
+        sb.from("question_options").select("id, question_id, label, body").in("question_id", chunk).order("question_id").order("label").range(a, b),
+      ),
+      all<{
+        question_id: string;
+        correct_option_id: string;
+        explanation: string;
+        option_explanations: Record<string, string> | null;
+        educational_objective: string | null;
+        key_concept: string | null;
+        references: string[] | null;
+      }>((a, b) =>
+        sb
+          .from("question_keys")
+          .select("question_id, correct_option_id, explanation, option_explanations, educational_objective, key_concept, references")
+          .in("question_id", chunk)
+          .order("question_id")
+          .range(a, b),
+      ),
+    ]);
+    for (const r of q) qs.set(r.id, r);
+    for (const r of o) opts.set(r.question_id, [...(opts.get(r.question_id) ?? []), { id: r.id, label: r.label, body: r.body }]);
+    for (const r of k) keys.set(r.question_id, r);
+  }
+  const chapterByTopic = new Map(catalog.filter((c) => c.topicId != null && c.free).map((c) => [c.topicId!, c]));
+  return list.flatMap((s): PracticeQuestion[] => {
+    const q = qs.get(s.id);
+    const k = keys.get(s.id);
+    const options = (opts.get(s.id) ?? []).sort((a, b) => a.label.localeCompare(b.label));
+    const correct = options.find((o) => o.id === k?.correct_option_id);
+    if (!q || !k || !correct) return [];
+    const chapter = s.topicId != null ? chapterByTopic.get(s.topicId) : undefined;
+    return [
+      {
+        id: s.id,
+        code: s.code,
+        exam: s.exam,
+        path: s.path,
+        system: s.system.short,
+        systemSlug: s.system.slug,
+        discipline: s.discipline,
+        topic: s.topic,
+        stem: q.stem,
+        leadIn: q.lead_in,
+        media: (q.media ?? []).filter((m) => m.url).map((m) => ({ url: m.url, alt: m.alt })),
+        options,
+        correctOptionId: correct.id,
+        correctLabel: correct.label,
+        explanation: k.explanation,
+        optionExplanations: k.option_explanations ?? {},
+        objective: k.educational_objective,
+        keyConcept: k.key_concept,
+        references: k.references ?? [],
+        chapter: chapter ? { slug: chapter.slug, title: chapter.title } : null,
+      },
+    ];
+  });
+}, 10 * 60_000);
 
 // ---------------------------------------------------------------- Daily Challenge archive
 

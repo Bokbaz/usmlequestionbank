@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { Check, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { claimGuestDaily } from "@/lib/daily/guest";
+import { claimGuestPractice, hasPendingPractice } from "@/lib/practice/guest";
 import { SUPPORT_EMAIL } from "@/lib/utils";
 
 function safeNext(raw: string | null, fallback: string) {
@@ -59,6 +60,8 @@ function OrDivider() {
   );
 }
 
+
+const noSubscribe = () => () => {};
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -87,6 +90,8 @@ export function LoginForm() {
       return;
     }
     await claimGuestDaily(supabase);
+    const practice = await claimGuestPractice(supabase);
+    if (practice.saved) toast.success("Your free practice test is saved to your account.");
     router.replace(next);
     router.refresh();
   }
@@ -227,6 +232,8 @@ export function SignupForm({ nextPath, checkout = false }: { nextPath?: string; 
   const [checkEmail, setCheckEmail] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const Heading = checkout ? "h2" : "h1";
+  // Read from localStorage after hydration; the server renders without the note.
+  const pendingPractice = useSyncExternalStore(noSubscribe, hasPendingPractice, () => false);
 
   const mismatch = confirm.length > 0 && (confirmTouched || confirm.length >= password.length) && confirm !== password;
   const matches = confirm.length >= 8 && confirm === password;
@@ -265,6 +272,8 @@ export function SignupForm({ nextPath, checkout = false }: { nextPath?: string; 
     }
     const claimed = await claimGuestDaily(supabase);
     if (claimed) toast.success("Your Daily Challenge result is now on your account.");
+    const practice = await claimGuestPractice(supabase);
+    if (practice.saved) toast.success("Your free practice test is saved to your account.");
     router.replace(next);
     router.refresh();
   }
@@ -274,8 +283,12 @@ export function SignupForm({ nextPath, checkout = false }: { nextPath?: string; 
   return (
     <form onSubmit={onSubmit} className="grid gap-5" noValidate>
       <div>
-        <Heading className="heading text-[30px] font-bold leading-tight">{checkout ? "Save your access to an account" : "Create your account"}</Heading>
-        <p className="mt-1.5 text-[15px] text-muted">{checkout ? "Continue with Google or your email, then pay securely here." : "Free to start, no card needed. $48 for lifetime access when you're ready."}</p>
+        <Heading className="heading text-[30px] font-bold leading-tight">{checkout ? "Save your access to an account" : "Create your free account"}</Heading>
+        <p className="mt-1.5 text-[15px] text-muted">{checkout ? "Continue with Google or your email, then pay securely here." : "Start practising for USMLE Step 1 and Step 2 CK with a question bank that adapts to you."}</p>
+        {!checkout && <p className="mt-2 text-[13.5px] font-medium text-muted">No credit card required. $48 for lifetime access when you&apos;re ready.</p>}
+        {!checkout && pendingPractice && (
+          <p className="mt-3 rounded-[8px] bg-brand-soft px-3 py-2 text-[13.5px] font-medium text-brand-strong">Your free practice test results will be saved to this account.</p>
+        )}
       </div>
       <GoogleButton next={next} onError={setError} />
       <OrDivider />

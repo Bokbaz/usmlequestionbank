@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Actions, Container, ContentPage, CtaBand, PageHero, Section } from "@/components/marketing/content";
 import { Faq, type FaqItem } from "@/components/marketing/faq";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -81,7 +82,7 @@ export default function ArgoPage() {
             builds your next session around them. Then it measures again.
           </p>
         }
-        actions={<Actions primary={{ href: "/free-usmle-practice-questions", label: "Try free questions" }} secondary={{ href: "/pricing", label: "See pricing" }} />}
+        actions={<Actions primary={{ href: "/features/argo/demo", label: "Try the interactive demo" }} secondary={{ href: "/free-usmle-practice-test", label: "Free practice test" }} />}
       />
 
       <Section eyebrow="1 · Measure" title="What ARGO records on every answer" intro={<p>Sixteen signals in five groups. Nothing to fill in: they come from how you answer.</p>}>
@@ -160,7 +161,7 @@ export default function ArgoPage() {
         </div>
       </Section>
 
-      <Section eyebrow="Example" title="One missed question, start to finish" intro={<p>An illustrative walk-through. Your sessions use your own answers.</p>}>
+      <Section eyebrow="Example" title="One missed question, start to finish" intro={<p>An illustrative walk-through. Your sessions use your own answers. Or <Link href="/features/argo/demo" className="font-semibold text-brand-strong underline underline-offset-4">try the interactive demo</Link> with a sample student.</p>}>
         <ol className="grid gap-0">
           {[
             ["You miss a question", "A renal tubular acidosis question. You picked the right answer first, changed it, and said you were fairly sure. Time: 2 min 10 s."],

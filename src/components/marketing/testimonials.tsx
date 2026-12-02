@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Star } from "lucide-react";
 import { Marquee, MarqueeGroup } from "@/components/marketing/marquee";
-import { PASS_PHOTOS, REVIEWS, type PassPhoto, type Review } from "@/lib/public/testimonials";
+import { VERIFIED_PHOTOS, VERIFIED_REVIEWS, type PassPhoto, type Review } from "@/lib/public/testimonials";
 import { cn } from "@/lib/utils";
 
 const fmtDate = (iso: string) =>
@@ -51,7 +51,9 @@ function ReviewCard({ review }: { review: Review }) {
   );
 }
 
+// Renders nothing until at least one photo or review is verified (lib/public/testimonials.ts).
 export function Testimonials() {
+  if (!VERIFIED_PHOTOS.length && !VERIFIED_REVIEWS.length) return null;
   return (
     <section className="border-b border-border bg-bg py-16 md:py-20">
       <MarqueeGroup
@@ -62,16 +64,20 @@ export function Testimonials() {
           </>
         }
       >
-        <Marquee label="Pass photos from Argonaut users" seconds={PASS_PHOTOS.length * 6} className="mt-10 md:mt-12">
-          {PASS_PHOTOS.map((p) => (
-            <PhotoCard key={p.name + p.country} photo={p} />
-          ))}
-        </Marquee>
-        <Marquee label="Reviews from Argonaut users" seconds={REVIEWS.length * 7} reverse className="mt-4">
-          {REVIEWS.map((r) => (
-            <ReviewCard key={r.name + r.date} review={r} />
-          ))}
-        </Marquee>
+        {VERIFIED_PHOTOS.length > 0 && (
+          <Marquee label="Pass photos from Argonaut users" seconds={VERIFIED_PHOTOS.length * 6} className="mt-10 md:mt-12">
+            {VERIFIED_PHOTOS.map((p) => (
+              <PhotoCard key={p.name + p.country} photo={p} />
+            ))}
+          </Marquee>
+        )}
+        {VERIFIED_REVIEWS.length > 0 && (
+          <Marquee label="Reviews from Argonaut users" seconds={VERIFIED_REVIEWS.length * 7} reverse className="mt-4">
+            {VERIFIED_REVIEWS.map((r) => (
+              <ReviewCard key={r.name + r.date} review={r} />
+            ))}
+          </Marquee>
+        )}
       </MarqueeGroup>
     </section>
   );

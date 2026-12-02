@@ -7,7 +7,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { DEFAULT_BLOCK, EXAMS, OFFICIAL_CHECKED, TIMED_SECONDS_PER_QUESTION, USMLE_SOURCES, type ExamKey } from "@/lib/exams";
 import { REFUND_DAYS, REFUND_MAX_ANSWERED } from "@/lib/legal";
 import { getBankStats, getPublicQuestion, getPublicQuestions } from "@/lib/public/content";
-import { hubsFor } from "@/lib/public/hubs";
+import { indexableHubs } from "@/lib/public/hub-status";
+import { PRACTICE_PATH } from "@/lib/public/practice";
 import { PRODUCT_ID, breadcrumbs, faqPage, fullAccessProduct, webPage } from "@/lib/seo/schema";
 
 // Copy that differs by exam. The two pages share a layout, not their words.
@@ -131,7 +132,7 @@ export async function ExamPage({ exam: key }: { exam: ExamKey }) {
   const free = publicQs.filter((q) => q.exam === key);
   const pick = free.find((q) => q.free && q.system.slug === copy.exampleSystem) ?? free.find((q) => q.free) ?? free[0];
   const example = pick ? await getPublicQuestion(exam.slug, pick.code) : null;
-  const hubs = hubsFor(key);
+  const hubs = (await indexableHubs()).filter((h) => h.hub.exam === key);
   const max = Math.max(...s.systems.map((x) => x.n));
   const faq = copy.faq({ total: s.total, systems: s.systems.length, topics: s.topics, free: s.free, asOf: today() });
   const crumbs = [
@@ -204,7 +205,7 @@ export async function ExamPage({ exam: key }: { exam: ExamKey }) {
           </thead>
           <tbody>
             {s.systems.map((sys) => {
-              const hub = hubs.find((h) => h.filter.systems?.length === 1 && h.filter.systems[0] === sys.slug);
+              const hub = hubs.map((h) => h.hub).find((h) => h.kind === "system" && h.filter.systems?.[0] === sys.slug);
               return (
                 <tr key={sys.slug} className="border-b border-border">
                   <th scope="row" className="py-2.5 pr-4 font-semibold">
@@ -415,8 +416,13 @@ export async function ExamPage({ exam: key }: { exam: ExamKey }) {
       <Section eyebrow="By subject" title={`Practice ${exam.name} by subject`} intro={<p>Each subject page lists the topics the bank covers, with free questions to try.</p>}>
         <LinkRows
           items={[
-            ...hubs.map((h) => ({ href: h.path, title: h.h1.replace(/^USMLE /, ""), body: `Official outline: ${h.outline.line}, ${h.outline.share} of the exam` })),
+            ...hubs.map(({ hub: h, total }) => ({
+              href: h.path,
+              title: h.h1.replace(/^USMLE /, ""),
+              body: `${total} questions${h.outline ? ` · ${h.outline.line}, ${h.outline.share} of the exam` : ""}`,
+            })),
             { href: exam.freePath, title: `All free ${exam.name} questions`, body: `${s.free} questions with full explanations, no account needed`, meta: "Free" },
+            { href: `${PRACTICE_PATH}`, title: `Free ${exam.name} practice test`, body: "5, 10 or 20 questions, tutor or timed, with results by subject", meta: "Free" },
           ]}
         />
       </Section>

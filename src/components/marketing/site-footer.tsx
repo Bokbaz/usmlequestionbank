@@ -4,43 +4,58 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { COMPANY, COMPANY_ADDRESS } from "@/lib/legal";
 import { getBankStats } from "@/lib/public/content";
-import { HUBS } from "@/lib/public/hubs";
+import { indexableHubs } from "@/lib/public/hub-status";
 import { SUPPORT_EMAIL } from "@/lib/utils";
 
 // Every public page, in plain crawlable links with descriptive anchors. This is the one block
 // that appears on every marketing page, so it is how search engines and AI crawlers find the
 // whole site. Login-only areas (Qbank, Nuggets, Settings) are deliberately not linked.
-const COLS: { title: string; links: { href: string; label: string }[] }[] = [
+type Col = { title: string; links: { href: string; label: string }[] };
+
+const COLS = (hubs: Col["links"]): Col[] => [
   {
-    title: "Question bank",
+    title: "Question banks",
     links: [
       { href: "/usmle-step-1-question-bank", label: "USMLE Step 1 question bank" },
       { href: "/usmle-step-2-ck-question-bank", label: "USMLE Step 2 CK question bank" },
-      { href: "/features/argo", label: "ARGO adaptive practice" },
+      { href: "/usmle-questions-by-subject", label: "Questions by subject" },
       { href: "/pricing", label: "Pricing: $48 once" },
     ],
   },
   {
     title: "Free practice",
     links: [
+      { href: "/free-usmle-practice-test", label: "Free USMLE practice test" },
+      { href: "/free-usmle-step-1-practice-test", label: "Free Step 1 practice test" },
+      { href: "/free-usmle-step-2-ck-practice-test", label: "Free Step 2 CK practice test" },
       { href: "/free-usmle-practice-questions", label: "Free USMLE practice questions" },
       { href: "/free-usmle-step-1-questions", label: "Free Step 1 questions" },
       { href: "/free-usmle-step-2-ck-questions", label: "Free Step 2 CK questions" },
       { href: "/daily", label: "Daily USMLE Challenge" },
-      { href: "/library", label: "High-yield USMLE Library" },
     ],
   },
+  { title: "Practice by subject", links: [...hubs, { href: "/usmle-questions-by-subject", label: "All subjects" }] },
   {
-    title: "Practice by subject",
-    links: HUBS.map((h) => ({ href: h.path, label: h.nav })),
+    title: "Library and tools",
+    links: [
+      { href: "/library", label: "High-yield USMLE Library" },
+      { href: "/features/argo", label: "ARGO adaptive practice" },
+      { href: "/features/argo/demo", label: "ARGO interactive demo" },
+      { href: "/features", label: "All features" },
+    ],
   },
   {
     title: "Guides",
     links: [
+      { href: "/guides/usmle-step-1-registration", label: "Register for Step 1" },
+      { href: "/guides/usmle-step-2-ck-registration", label: "Register for Step 2 CK" },
+      { href: "/guides/usmle-fees", label: "USMLE fees 2026–2027" },
+      { href: "/guides/usmle-eligibility", label: "USMLE eligibility" },
+      { href: "/guides/usmle-for-international-medical-graduates", label: "USMLE for IMGs" },
       { href: "/guides/usmle-exam-interface", label: "2026 USMLE exam format" },
       { href: "/guides/usmle-step-1-study-plan", label: "Step 1 study plan" },
       { href: "/guides/usmle-step-2-ck-study-plan", label: "Step 2 CK study plan" },
-      { href: "/guides/how-to-review-usmle-questions", label: "How to review Qbank questions" },
+      { href: "/guides", label: "All guides" },
     ],
   },
   {
@@ -61,6 +76,7 @@ const COLS: { title: string; links: { href: string; label: string }[] }[] = [
     links: [
       { href: "/about", label: "About Argonaut" },
       { href: "/editorial-policy", label: "Editorial policy" },
+      { href: "/authors/dr-jan", label: "Medical reviewer: Dr Jan" },
       { href: `mailto:${SUPPORT_EMAIL}`, label: "Contact support" },
       { href: "/terms", label: "Terms of service" },
       { href: "/privacy", label: "Privacy policy" },
@@ -77,8 +93,20 @@ async function bankTotal() {
   }
 }
 
+// The busiest subject pages that pass the publication rule (never a withheld one).
+async function topHubs() {
+  try {
+    return (await indexableHubs())
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 10)
+      .map(({ hub }) => ({ href: hub.path, label: hub.nav }));
+  } catch {
+    return [];
+  }
+}
+
 export async function SiteFooter() {
-  const total = await bankTotal();
+  const [total, hubs] = await Promise.all([bankTotal(), topHubs()]);
   return (
     <footer className="overflow-hidden bg-ink text-on-ink">
       <div className="mx-auto grid max-w-[1320px] gap-14 px-5 pb-14 pt-20 md:px-8 lg:grid-cols-12 lg:gap-12">
@@ -100,13 +128,13 @@ export async function SiteFooter() {
               </Link>
             </Button>
             <Button asChild variant="ink-outline" size="lg">
-              <Link href="/free-usmle-practice-questions">Try free questions</Link>
+              <Link href="/free-usmle-practice-test">Free practice test</Link>
             </Button>
           </div>
         </div>
 
         <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-11 sm:grid-cols-3 lg:col-span-8 lg:pl-6 xl:grid-cols-4">
-          {COLS.map((c) => (
+          {COLS(hubs).map((c) => (
             <div key={c.title}>
               <p className="eyebrow text-on-ink-muted">{c.title}</p>
               <ul className="mt-4 grid gap-2.5">

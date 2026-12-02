@@ -14,7 +14,7 @@ const UPDATED = "11 October 2026";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH });
 
-// Keep this page true to the actual process. If the process changes (for example, named
+// Keep this page true to the actual process. If the process changes (for example, more named
 // reviewers are added), change this page the same day.
 const STEPS: [string, string][] = [
   [
@@ -121,6 +121,11 @@ export default function EditorialPolicyPage() {
           <p>
             <Link href="/library">Library</Link> chapters collect the educational objectives of every question on one topic, so they carry the same review.
             When new questions on a topic go live, its chapter is rebuilt.
+          </p>
+          <p>
+            <strong>Medical review.</strong> Library chapters and guides are reviewed by <Link href="/authors/dr-jan">Dr Jan, a GMC-registered doctor (8191550)</Link>.
+            A page shows the review line only while its text is the text Dr Jan read: a rebuilt or edited chapter loses the label until it is reviewed again,
+            and new pages say &ldquo;Written by the Argonaut editorial team&rdquo; until then.
           </p>
           <p>
             Nuggets mark questions that test a classic, frequently examined fact. They are found by comparing each question&apos;s tested concept with a

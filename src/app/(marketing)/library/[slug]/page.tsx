@@ -10,7 +10,9 @@ import { NuggetGlyph } from "@/components/ui/badge";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getChapter, getLibraryCatalog, type Chapter } from "@/lib/public/content";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { EDITORIAL_TEAM, ORG_ID, absoluteUrl, breadcrumbs, webPage } from "@/lib/seo/schema";
+import { DR_JAN, fmtLongDate, reviewLine } from "@/lib/public/authors";
+import { PRACTICE_PATH } from "@/lib/public/practice";
+import { DR_JAN_ID, EDITORIAL_TEAM, ORG_ID, absoluteUrl, breadcrumbs, drJanPerson, webPage } from "@/lib/seo/schema";
 
 export const revalidate = 3600;
 
@@ -107,9 +109,17 @@ export default async function ChapterPage({ params }: PageProps<"/library/[slug]
             )}
 
             <p className="mt-10 max-w-[68ch] border-t border-border pt-5 text-[13.5px] leading-relaxed text-muted">
-              <span className="font-semibold text-text">Argonaut editorial team.</span> Built from the educational objectives of {c.questions}{" "}
+              <span className="font-semibold text-text">Written by the Argonaut editorial team.</span> Built from the educational objectives of {c.questions}{" "}
               {c.questions === 1 ? "question" : "questions"} on this topic, each reviewed and approved by a clinician. Updated{" "}
               <time dateTime={c.updatedAt}>{fmtDate(c.updatedAt)}</time>.{" "}
+              {c.review && (
+                <>
+                  <Link href={DR_JAN.path} className="font-semibold text-text underline underline-offset-2">
+                    {reviewLine()}
+                  </Link>
+                  , on <time dateTime={c.review.on}>{fmtLongDate(c.review.on)}</time>.{" "}
+                </>
+              )}
               <Link href="/editorial-policy" className="font-semibold text-text underline underline-offset-2">
                 Editorial policy
               </Link>
@@ -120,6 +130,12 @@ export default async function ChapterPage({ params }: PageProps<"/library/[slug]
                 <h2 className="text-[22px] font-bold">Practice this topic, free</h2>
                 <p className="mt-1 text-[15px] text-muted">Questions on {c.title.toLowerCase()} with full explanations, no account needed.</p>
                 <QuestionRows questions={c.practice} showExam className="mt-4" />
+                <p className="mt-4 text-[15px]">
+                  <Link href={PRACTICE_PATH} className="font-semibold text-brand-strong underline-offset-4 hover:underline">
+                    Take a free practice test
+                  </Link>{" "}
+                  <span className="text-muted">with 5 to 20 questions, timed or tutor mode, scored by subject.</span>
+                </p>
               </section>
             )}
           </article>
@@ -177,7 +193,16 @@ export default async function ChapterPage({ params }: PageProps<"/library/[slug]
       <JsonLd
         graph={[
           breadcrumbs(crumbs),
-          webPage({ path, name: `${c.title}: USMLE High-Yield Review`, description: describe(c), crumbs, dateModified: c.updatedAt }),
+          webPage({
+            path,
+            name: `${c.title}: USMLE High-Yield Review`,
+            description: describe(c),
+            crumbs,
+            dateModified: c.updatedAt,
+            type: c.body && c.review ? "MedicalWebPage" : "WebPage",
+            review: c.body ? c.review : null,
+          }),
+          ...(c.body && c.review ? [drJanPerson()] : []),
           ...(c.body
             ? [
                 {
@@ -190,6 +215,7 @@ export default async function ChapterPage({ params }: PageProps<"/library/[slug]
                   ...(c.createdAt ? { datePublished: c.createdAt } : {}),
                   dateModified: c.updatedAt,
                   author: EDITORIAL_TEAM,
+                  ...(c.review ? { reviewedBy: { "@id": DR_JAN_ID }, lastReviewed: c.review.on } : {}),
                   publisher: { "@id": ORG_ID },
                   mainEntityOfPage: { "@id": `${absoluteUrl(path)}#webpage` },
                   about: { "@type": "Thing", name: c.title },

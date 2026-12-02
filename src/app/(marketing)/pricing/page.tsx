@@ -107,7 +107,20 @@ export default async function PricingPage() {
         </Container>
       </section>
 
-      <Section tone="surface" eyebrow="Compare" title="What's included" intro={<p>Try the study tools on both exams before buying.</p>}>
+      <Section tone="surface" eyebrow="Compare" title="What's included" intro={
+          <p>
+            Try the study tools on both exams before buying, or see ARGO plan a sample student&apos;s next session in the{" "}
+            <Link href="/features/argo/demo" className="font-semibold text-text underline underline-offset-4">
+              interactive demo
+            </Link>{" "}
+            first. No account needed for the demo or the{" "}
+            <Link href="/free-usmle-practice-test" className="font-semibold text-text underline underline-offset-4">
+              free practice test
+            </Link>
+            .
+          </p>
+        }
+      >
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[14px] sm:text-[15px]">
             <caption className="sr-only">Free and Full access compared</caption>
