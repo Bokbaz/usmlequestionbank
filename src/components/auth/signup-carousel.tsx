@@ -3,6 +3,7 @@ import { Marquee, MarqueeGroup } from "@/components/marketing/marquee";
 import { PhotoCard } from "@/components/marketing/pass-photo-card";
 import { VERIFIED_PHOTOS } from "@/lib/public/testimonials";
 import { PUBLISHABLE_UNIVERSITIES } from "@/lib/public/universities";
+import { cn } from "@/lib/utils";
 
 export function SignupCarousel() {
   return (
@@ -13,7 +14,7 @@ export function SignupCarousel() {
       <Marquee
         label="Universities"
         seconds={PUBLISHABLE_UNIVERSITIES.length * 5}
-        className="mt-3 border-y border-on-brand/30 bg-on-brand py-3 text-[oklch(0.24_0.026_215)]"
+        className="mt-3 py-3"
       >
         {PUBLISHABLE_UNIVERSITIES.map((university) => (
           <figure key={university.name} className="w-36 shrink-0 text-center sm:w-40">
@@ -26,7 +27,7 @@ export function SignupCarousel() {
                   height={76}
                   unoptimized
                   draggable={false}
-                  className="h-full max-h-[76px] w-full object-contain"
+                  className={cn("h-full max-h-[76px] w-full object-contain", university.monochromeLogo && "brightness-0 invert")}
                 />
               </div>
             )}
