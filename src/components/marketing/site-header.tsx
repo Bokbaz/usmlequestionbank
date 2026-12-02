@@ -22,7 +22,7 @@ const NAV = [
 ];
 
 // Transparent over the teal hero, solid once the page scrolls.
-export function SiteHeader({ overHero = true }: { overHero?: boolean }) {
+export function SiteHeader({ overHero = true, compact = false }: { overHero?: boolean; compact?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
@@ -50,7 +50,7 @@ export function SiteHeader({ overHero = true }: { overHero?: boolean }) {
           <Logo tone={signal ? "signal" : "default"} />
         </Link>
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
-          {NAV.map((n) => (
+          {(compact ? NAV.filter((item) => item.href === "/pricing") : NAV).map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -73,9 +73,11 @@ export function SiteHeader({ overHero = true }: { overHero?: boolean }) {
               <Button asChild variant="ghost" size="md" className={signal ? "text-on-brand hover:bg-on-brand/10 hover:text-on-brand" : ""}>
                 <Link href="/login">Log in</Link>
               </Button>
-              <Button asChild variant={signal ? "carbon" : "primary"} size="md">
-                <Link href="/signup">Start free</Link>
-              </Button>
+              {!compact && (
+                <Button asChild variant={signal ? "carbon" : "primary"} size="md">
+                  <Link href="/signup">Start free</Link>
+                </Button>
+              )}
             </>
           )}
         </div>

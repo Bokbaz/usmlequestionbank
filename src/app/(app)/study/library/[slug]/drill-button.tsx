@@ -17,7 +17,8 @@ export function DrillChapterButton({ ids, title }: { ids: string[]; title: strin
       onClick={() =>
         start(async () => {
           const res = await createTestFromIds(ids, `Chapter · ${title}`);
-          if (res.error || !res.id) toast.error(res.error ?? "Could not start the block");
+          if (res.trialEnded) router.push("/study/upgrade");
+          else if (res.error || !res.id) toast.error(res.error ?? "Could not start the block");
           else router.push(`/test/${res.id}`);
         })
       }

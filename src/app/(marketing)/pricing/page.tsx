@@ -7,22 +7,22 @@ import { CountUp, PriceBoard, type BoardRow } from "@/components/marketing/price
 import { PricingTableLive } from "@/components/marketing/pricing-table-live";
 import { JsonLd } from "@/components/seo/json-ld";
 import { REFUND_DAYS, REFUND_MAX_ANSWERED } from "@/lib/legal";
-import { OFFERS, formatUsd } from "@/lib/plans";
+import { OFFERS, TRIAL, formatUsd } from "@/lib/plans";
 import { CHECKED, COMPETITORS } from "@/lib/public/competitors";
 import { getBankStats } from "@/lib/public/content";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbs, faqPage, fullAccessProduct, webPage, writerAddonProduct } from "@/lib/seo/schema";
+import { breadcrumbs, faqPage, fullAccessProduct, webPage } from "@/lib/seo/schema";
 
 export const revalidate = 3600;
 
 const TITLE = "Argonaut USMLE Pricing | $48 One-Time Access";
 const DESCRIPTION =
-  "Compare Argonaut's free plan, $48 one-time Full access and the optional $4.99/month question-writing add-on: what's included, access terms and refunds.";
+  "Try 50 USMLE practice questions and up to three adaptive ARGO sessions with no credit card. Get lifetime access for Step 1 and Step 2 CK for $48.";
 
 export const metadata: Metadata = pageMetadata({ title: { absolute: TITLE }, description: DESCRIPTION, path: "/pricing" });
 
 const PRICING_FAQ = PRODUCT_FAQ.filter((f) =>
-  ["Is it a subscription?", "What does the question-writing add-on do?", "Can I get a refund?", "Which exams do you cover?", "How is this different from the big question banks?", "How do I reach you?"].includes(f.q),
+  ["What’s included in the free trial?", "Is it a subscription?", "Can I get a refund?", "Which exams do you cover?", "How is this different from the big question banks?", "How do I reach you?"].includes(f.q),
 );
 
 type Cell = boolean | string;
@@ -30,7 +30,6 @@ type Cell = boolean | string;
 export default async function PricingPage() {
   const stats = await getBankStats().catch(() => null);
   const access = formatUsd(OFFERS.access.amountUsd);
-  const writer = formatUsd(OFFERS.writer.amountUsd);
   const crumbs = [
     { name: "Home", path: "/" },
     { name: "Pricing", path: "/pricing" },
@@ -43,9 +42,7 @@ export default async function PricingPage() {
   ];
   type Fact = { label: string; sub: string; to?: number; prefix?: string; suffix?: string; text?: string };
   const facts: Fact[] = [
-    stats
-      ? { to: stats.publicQuestions, label: "free questions", sub: "Full explanations. No card, no account." }
-      : { text: "Free", label: "questions to start", sub: "Full explanations. No card, no account." },
+    { to: TRIAL.questions, label: "trial questions", sub: "Includes up to three adaptive ARGO sessions. No card needed." },
     stats
       ? { to: stats.total, label: "questions in the bank", sub: "Step 1 and Step 2 CK, one payment." }
       : { text: "All", label: "questions in the bank", sub: "Step 1 and Step 2 CK, one payment." },
@@ -55,23 +52,21 @@ export default async function PricingPage() {
 
   // What each option includes, in plain rows (audit A14: limits, duration and add-ons in one place).
   const rows: [string, Cell, Cell][] = [
-    ["Exams", "Step 1 and Step 2 CK samples", "Step 1 and Step 2 CK, in full"],
+    ["Exams", "Step 1 and Step 2 CK", "Step 1 and Step 2 CK"],
     [
       "Questions",
-      stats ? `${n(stats.publicQuestions)} free questions with full explanations` : "Free questions with full explanations",
+      `${TRIAL.questions} trial questions with full explanations`,
       stats ? `All ${n(stats.total)} (${n(stats.exams.step1.total)} Step 1, ${n(stats.exams.step2ck.total)} Step 2 CK)` : "Every question",
     ],
-    ["Account needed", "No for free questions; a free account for stats and the leaderboard", "Yes"],
+    ["Account needed", "Yes, no card needed", "Yes"],
     ["Every answer choice explained", true, true],
-    ["Tutor and timed modes", "On the free questions", true],
+    ["Tutor and timed modes", true, true],
     ["Library chapters", stats ? `${n(stats.freeChapters)} free chapters` : "Free chapters", stats ? `All ${n(stats.chapters)}` : "All chapters"],
     ["Daily Challenge and leaderboard", true, true],
-    ["ARGO sessions built around your weak spots", false, true],
-    ["Analytics: mastery map, error types, timing, retention", "Basic stats", true],
-    ["Nuggets, flashcards and notebook", false, true],
-    ["ARGO question writing", false, `Optional add-on, ${writer} a month`],
+    ["Adaptive ARGO sessions", `Up to ${TRIAL.sessions} within your ${TRIAL.questions} questions`, "Unlimited"],
+    ["Analytics: mastery map, error types, timing, retention", true, true],
     ["Price", "$0", `${access} once`],
-    ["Renews", "No", "No (only the optional add-on renews monthly)"],
+    ["Renews", "No", "No"],
     ["Expires", "No", "No, for as long as Argonaut runs"],
   ];
 
@@ -85,11 +80,9 @@ export default async function PricingPage() {
             Pay once. <span className="text-signal">Own it for life.</span>
           </h1>
           <p className="mt-5 max-w-[52ch] text-[18px] leading-relaxed text-on-ink-muted">
-            Step 1 and Step 2 CK, every question, all of ARGO. No subscription, no clock, no renewals.
+            Try 50 questions with adaptive study sessions. Lifetime access to both exams is {access}, paid once.
           </p>
-          <div className="mt-12 md:mt-16">
-            <PriceBoard rows={boardRows} checked={CHECKED} compareHref="/guides/usmle-question-bank-comparison" />
-          </div>
+          <div className="mt-10"><PricingTableLive /></div>
         </Container>
       </section>
 
@@ -107,25 +100,14 @@ export default async function PricingPage() {
         </Container>
       </section>
 
-      <section className="bg-bg">
-        <Container className="py-20 md:py-28">
-          <p className="display max-w-[18ch] text-[clamp(36px,5.2vw,76px)] font-bold">
-            Exam-standard questions. <span className="text-brand-strong">Not exam-standard prices.</span>
-          </p>
-          <p className="mt-6 max-w-[56ch] text-[18px] leading-relaxed text-muted">
-            Education shouldn&apos;t be gatekept. Every question is written to the NBME Item-Writing Guide and approved by a clinician, at a price a
-            student can actually pay.{" "}
-            <Link href="/editorial-policy" className="font-semibold text-text underline underline-offset-2">
-              How we write questions
-            </Link>
-          </p>
-          <div className="mt-14">
-            <PricingTableLive />
-          </div>
+      <section className="bg-ink text-on-ink">
+        <Container className="py-16 md:py-24">
+          <h2 className="display mb-8 text-[clamp(32px,3.8vw,52px)] font-bold">Compare question bank prices</h2>
+          <PriceBoard rows={boardRows} checked={CHECKED} compareHref="/guides/usmle-question-bank-comparison" />
         </Container>
       </section>
 
-      <Section tone="surface" eyebrow="Compare" title="What's included" intro={<p>Everything free stays free. Full access adds the rest, once.</p>}>
+      <Section tone="surface" eyebrow="Compare" title="What's included" intro={<p>Try the study tools on both exams before buying.</p>}>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[14px] sm:text-[15px]">
             <caption className="sr-only">Free and Full access compared</caption>
@@ -134,7 +116,7 @@ export default async function PricingPage() {
                 <th scope="col" className="w-[34%] py-3 pr-3 text-[12.5px] font-semibold uppercase tracking-[0.08em] text-muted sm:w-[38%] sm:pr-4">
                   <span className="sr-only">Feature</span>
                 </th>
-                <th scope="col" className="py-3 pr-4 text-[17px] font-bold">Free</th>
+                <th scope="col" className="py-3 pr-4 text-[17px] font-bold">Free trial</th>
                 <th scope="col" className="py-3 text-[17px] font-bold">Full access, {access} once</th>
               </tr>
             </thead>
@@ -180,18 +162,11 @@ export default async function PricingPage() {
             <h3 className="text-[18px] font-bold">Refunds</h3>
             <p className="mt-2 text-[16px] leading-relaxed text-muted">
               Email us within {REFUND_DAYS} days of buying Full access, with fewer than {REFUND_MAX_ANSWERED} questions answered, and we refund the full{" "}
-              {access}. Add-on renewals can be cancelled any time in Plan and billing. The{" "}
+              {access}. The{" "}
               <Link href="/refunds" className="font-semibold text-text underline underline-offset-2">
                 refund policy
               </Link>{" "}
               covers every case.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-[18px] font-bold">The add-on</h3>
-            <p className="mt-2 text-[16px] leading-relaxed text-muted">
-              ARGO question writing is the only part that renews: {writer} a month, sold only to Full access accounts. It writes new questions on topics where
-              you&apos;ve used up the bank&apos;s questions. Cancel any time; it works until the end of the month you&apos;ve paid for.
             </p>
           </div>
           <FactSheet
@@ -200,8 +175,7 @@ export default async function PricingPage() {
               ["Currency", "US dollars"],
               ["Payments", "Stripe"],
               ["Full access", `${access}, charged once`],
-              ["Add-on", `${writer}, monthly`],
-              ["Free plan", "No card needed"],
+              ["Free trial", "No card needed"],
             ]}
           />
         </div>
@@ -221,7 +195,6 @@ export default async function PricingPage() {
           breadcrumbs(crumbs),
           webPage({ path: "/pricing", name: TITLE, description: DESCRIPTION, crumbs }),
           fullAccessProduct(stats?.total),
-          writerAddonProduct(),
           faqPage("/pricing", PRICING_FAQ),
         ]}
       />

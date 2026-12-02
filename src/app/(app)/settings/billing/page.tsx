@@ -56,16 +56,18 @@ export default async function BillingPage({ searchParams }: PageProps<"/settings
         </div>
         {!unlocked && <Button asChild><Link href="/checkout?offer=access">Get lifetime access</Link></Button>}
       </section>
-      <section className="flex flex-wrap items-start justify-between gap-5 p-5 sm:p-6">
-        <div className="min-w-0"><p className="flex items-center gap-2 text-[14px] font-semibold"><Sparkles className="size-4 text-brand-strong" aria-hidden />{OFFERS.writer.name}</p>
-          <p className="mt-3 text-[20px] font-bold">{profile.role === "admin" ? "Included for admins" : writerLive ? "Active" : recurring ? "Payment needs attention" : "Not subscribed"}</p>
-          <p className="mt-1 max-w-[60ch] text-[14px] text-muted">{writerLive && sub?.current_period_end ? `${sub.cancel_at_period_end ? "Access ends" : "Next renewal"} ${fmt(sub.current_period_end)}.` : recurring ? "Open payment management to update your payment method or complete your payment." : `${formatUsd(OFFERS.writer.amountUsd)}/month for new questions built around your weak spots. Cancel anytime.`}</p>
-          {writerLive && sub?.unit_amount != null && <p className="mt-1 text-[13px] text-muted">Subscription price: {formatMoney(sub.unit_amount, sub.currency ?? "usd")}/month before discounts.</p>}
-          {writerLive && !unlocked && <p className="mt-2 text-[13px] text-incorrect">Question Bank access is required to use the generator. Restore it or cancel the subscription below.</p>}
-        </div>
-        {profile.role !== "admin" && !recurring && <Button asChild variant="secondary"><Link href="/checkout?offer=writer">{unlocked ? "Subscribe to ARGO" : "Get QBank + ARGO"}</Link></Button>}
-        {canManage && sub && ["active", "trialing", "past_due"].includes(sub.status) && sub.current_period_end && <SubscriptionControls key={`${sub.id}-${sub.cancel_at_period_end}`} subscriptionId={sub.id} cancelAtPeriodEnd={sub.cancel_at_period_end} ends={fmt(sub.current_period_end)} />}
-      </section>
+      {(unlocked || recurring || writerLive) && (
+        <section className="flex flex-wrap items-start justify-between gap-5 p-5 sm:p-6">
+          <div className="min-w-0"><p className="flex items-center gap-2 text-[14px] font-semibold"><Sparkles className="size-4 text-brand-strong" aria-hidden />{OFFERS.writer.name}</p>
+            <p className="mt-3 text-[20px] font-bold">{profile.role === "admin" ? "Included for admins" : writerLive ? "Active" : recurring ? "Payment needs attention" : "Not subscribed"}</p>
+            <p className="mt-1 max-w-[60ch] text-[14px] text-muted">{writerLive && sub?.current_period_end ? `${sub.cancel_at_period_end ? "Access ends" : "Next renewal"} ${fmt(sub.current_period_end)}.` : recurring ? "Open payment management to update your payment method or complete your payment." : `${formatUsd(OFFERS.writer.amountUsd)}/month for new questions built around your weak spots. Cancel anytime.`}</p>
+            {writerLive && sub?.unit_amount != null && <p className="mt-1 text-[13px] text-muted">Subscription price: {formatMoney(sub.unit_amount, sub.currency ?? "usd")}/month before discounts.</p>}
+            {writerLive && !unlocked && <p className="mt-2 text-[13px] text-incorrect">Question Bank access is required to use the generator. Restore it or cancel the subscription below.</p>}
+          </div>
+          {unlocked && profile.role !== "admin" && !recurring && <Button asChild variant="secondary"><Link href="/checkout?offer=writer">Subscribe to ARGO</Link></Button>}
+          {canManage && sub && ["active", "trialing", "past_due"].includes(sub.status) && sub.current_period_end && <SubscriptionControls key={`${sub.id}-${sub.cancel_at_period_end}`} subscriptionId={sub.id} cancelAtPeriodEnd={sub.cancel_at_period_end} ends={fmt(sub.current_period_end)} />}
+        </section>
+      )}
     </div>
     <section className="mt-10">
       <h2 className="text-[18px] font-bold">Payment history</h2>

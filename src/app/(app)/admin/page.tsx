@@ -26,16 +26,18 @@ type GenStats = { accepted: number; rejected: number; failed: number; last_7d: n
 export default async function AdminOverviewPage() {
   const supabase = await createClient();
   const since = daysAgoIso(30);
-  const [{ data: o }, { data: gen }, { count: reviews }, { data: nextDaily }, { data: recentGen }] = await Promise.all([
+  const [{ data: o }, { data: gen }, { count: reviews }, { data: nextDaily }, { data: recentGen }, { data: activationData }] = await Promise.all([
     supabase.rpc("admin_overview"),
     supabase.rpc("admin_argo_generation_stats"),
     supabase.from("nugget_reviews").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabase.from("daily_challenges").select("day").gte("day", new Date().toISOString().slice(0, 10)).order("day", { ascending: false }).limit(1),
     supabase.from("argo_generations").select("status, usage").gte("created_at", since).limit(5000),
+    supabase.rpc("admin_study_activation"),
   ]);
   const spend = (recentGen ?? []).reduce((sum, r) => sum + usageCostUsd(r.usage as Partial<AiUsage>), 0);
   const accepted30 = (recentGen ?? []).filter((r) => r.status === "accepted").length;
   const ov = o as Overview;
+  const activation = activationData as { new_users: number; answered_20: number; returned_after_20: number } | null;
   const g = gen as GenStats | null;
   const ai = aiEnabled();
   const stripe = Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET);
@@ -71,6 +73,17 @@ export default async function AdminOverviewPage() {
           <Stat label="Daily players today" value={ov.daily_players_today.toLocaleString()} />
         </StatCell>
       </StatRow>
+
+      {activation && (
+        <Panel className="mb-6 p-5">
+          <SectionTitle>Study activation</SectionTitle>
+          <div className="grid gap-5 sm:grid-cols-3">
+            <Stat label="New accounts, last 30 days" value={activation.new_users.toLocaleString()} />
+            <Stat label="Answered 20 questions" value={activation.answered_20.toLocaleString()} />
+            <Stat label="Answered 20 and returned" value={activation.new_users ? `${(100 * activation.returned_after_20 / activation.new_users).toFixed(1)}%` : "–"} context={`${activation.returned_after_20} answered again on a later UTC day`} />
+          </div>
+        </Panel>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <Panel className="p-5">

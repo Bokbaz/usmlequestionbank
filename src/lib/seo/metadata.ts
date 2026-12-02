@@ -4,7 +4,7 @@ export const SITE_NAME = "Argonaut USMLE";
 
 export const DEFAULT_TITLE = "USMLE Question Bank for Step 1 & Step 2 CK | Argonaut USMLE";
 export const DEFAULT_DESCRIPTION =
-  "Prepare for USMLE Step 1 and Step 2 CK with exam-style questions, every answer choice explained and ARGO weak-area practice. Try free questions, then $48 once.";
+  "Try 50 USMLE Step 1 and Step 2 CK questions with explanations and adaptive ARGO sessions. No card required. Lifetime access to both exams is $48.";
 
 type PageMeta = {
   /** Shown as "<title> | Argonaut USMLE". Pass { absolute } for a title without the suffix. */

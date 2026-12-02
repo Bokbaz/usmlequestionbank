@@ -20,6 +20,7 @@ export default async function AdminDailyPage() {
       .from("questions")
       .select("id, code, lead_in, author_difficulty, system:systems(short_name)")
       .eq("is_daily_eligible", true)
+      .eq("exam", "step1")
       .eq("status", "published")
       .is("owner_id", null)
       .order("code"),
@@ -48,7 +49,7 @@ export default async function AdminDailyPage() {
     <>
       <PageHeader
         title="Daily Challenge"
-        description={`One ultra-hard question per UTC day. Empty days are filled automatically at midnight UTC from the eligible pool, never-used questions first. ${eligible.length} eligible, ${unused} never used.`}
+        description={`One ultra-hard Step 1 question per UTC day. Empty days are filled automatically at midnight UTC from the eligible pool, never-used questions first. ${eligible.length} eligible, ${unused} never used.`}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
         <Panel className="p-5">

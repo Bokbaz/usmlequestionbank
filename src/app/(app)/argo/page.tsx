@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Lock, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { ArgoMark } from "@/components/brand/logo";
 import { PageHeader, Panel, SectionTitle } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,9 @@ import { effectivePlan, requireUser } from "@/lib/auth";
 import { getArgoInputs, getInsights } from "@/lib/argo/data";
 import { planSession, type Candidate } from "@/lib/argo/planner";
 import { ERROR_META } from "@/lib/argo/model";
-import { planAllows } from "@/lib/plans";
+import { planAllows, TRIAL } from "@/lib/plans";
+import { argoBlockSize, getStudyTrial, trialArgoReady } from "@/lib/study-trial";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { createClient } from "@/lib/supabase/server";
 import { drillConcept, retestTopics, startArgoSession } from "@/app/actions/tests";
 import { pct } from "@/lib/utils";
@@ -32,68 +34,24 @@ export default async function ArgoPage({ searchParams }: PageProps<"/argo">) {
   const { profile } = await requireUser("/argo");
   const sp = await searchParams;
   const plan = effectivePlan(profile);
-  const unlocked = planAllows(plan, "argo");
-  const [insights, inputs] = await Promise.all([getInsights(), getArgoInputs()]);
-  const enough = insights.totals.firstAttempts >= 5;
-
-  if (!unlocked) {
-    return (
-      <>
-        <PageHeader eyebrow={<span className="flex items-center gap-1.5"><ArgoMark className="size-3.5 text-brand-strong" /> ARGO</span>} title="Your race engineer" description="ARGO finds where you're losing points and builds every session around fixing it." />
-        <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-          <Panel className="p-6">
-            <p className="text-[15px] font-[700]">What ARGO can already see</p>
-            {enough ? (
-              <ul className="mt-4 grid gap-3">
-                {insights.weaknesses.slice(0, 3).map((w) => (
-                  <li key={`${w.dim}-${w.refId}`} className="rounded-[8px] bg-panel p-3.5">
-                    <p className="text-[14.5px] font-semibold">{w.name}</p>
-                    <p className="text-[13px] text-muted">{w.context}</p>
-                  </li>
-                ))}
-                {insights.errors[0] && (
-                  <li className="rounded-[8px] bg-panel p-3.5 text-[14px]">
-                    Most common reason you miss: <strong>{insights.errors[0].label.toLowerCase()}</strong>
-                  </li>
-                )}
-              </ul>
-            ) : (
-              <p className="mt-3 text-[14.5px] text-muted">Answer a few questions and ARGO will show which concepts are costing you points.</p>
-            )}
-          </Panel>
-          <Panel className="bg-ink p-6 text-on-ink">
-            <p className="flex items-center gap-2 text-[15px] font-[700]">
-              <Lock className="size-4" /> Unlock ARGO
-            </p>
-            <ul className="mt-4 grid gap-2 text-[14px] text-on-ink/90">
-              <li>Sessions built around your weakest topics</li>
-              <li>Why you miss: gaps, mix-ups, second-guessing, traps, forgetting</li>
-              <li>Mastery map, timing, confidence and stamina</li>
-              <li>Drills for the things you keep mixing up, and retests before you forget</li>
-            </ul>
-            <Button asChild variant="ink" size="lg" className="mt-6">
-              <Link href="/pricing?from=argo">
-                Unlock for $48 <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-          </Panel>
-        </div>
-      </>
-    );
-  }
-
   const supabase = await createClient();
-  const [candidates, confusion] = await Promise.all([supabase.rpc("argo_candidates"), supabase.rpc("argo_confusion_candidates", { p_limit: 60 })]);
+  const [insights, inputs, trial, candidates, confusion] = await Promise.all([
+    getInsights(), getArgoInputs(), getStudyTrial(),
+    supabase.rpc("argo_candidates"),
+    supabase.rpc("argo_confusion_candidates", { p_limit: 60 }),
+  ]);
+  const paid = planAllows(plan, "argo");
+  const canStart = paid || trialArgoReady(trial);
   const preview = planSession({
     candidates: (candidates.data ?? []) as Candidate[],
     concepts: inputs.concepts,
     theta: inputs.theta,
     taxonomy: inputs.taxonomy,
     confusionIds: ((confusion.data ?? []) as { question_id: string }[]).map((r) => r.question_id),
-    size: 20,
+    size: trial?.questions === 0 ? TRIAL.blockSize : argoBlockSize(trial),
     exam: profile?.target_exam ?? null,
   });
-  const canWrite = aiEnabled() && preview.shortfall.length > 0;
+  const canWrite = paid && aiEnabled() && preview.shortfall.length > 0;
   const isAdmin = profile.role === "admin";
   const hasWriter = canWrite && (isAdmin || (await writerAddonActive(supabase, profile.id)));
   const writesLeft = hasWriter && !isAdmin ? Math.max(0, monthlyWriteLimit() - (await writesThisMonth(supabase, profile.id))) : null;
@@ -107,23 +65,30 @@ export default async function ArgoPage({ searchParams }: PageProps<"/argo">) {
         eyebrow={<span className="flex items-center gap-1.5"><ArgoMark className="size-3.5 text-brand-strong" /> ARGO</span>}
         title="Your model"
         description="Updated with every answer. Every number below links back to the answers that produced it."
-        actions={
-          <form action={startArgoSession} className="flex items-center gap-2">
-            <select name="size" defaultValue="20" className="h-9 rounded-[6px] border border-border bg-surface px-2 text-[14px]" aria-label="Session size">
-              <option value="10">10 questions</option>
-              <option value="20">20 questions</option>
-              <option value="40">40 questions</option>
-            </select>
+        actions={canStart ? (
+          <form action={startArgoSession} className="flex flex-wrap items-center gap-2">
+            {trial ? (
+              <span className="text-sm text-muted">{argoBlockSize(trial)} questions</span>
+            ) : (
+              <select name="size" defaultValue="20" className="h-9 rounded-[6px] border border-border bg-surface px-2 text-[14px]" aria-label="Session size">
+                <option value="10">10 questions</option>
+                <option value="20">20 questions</option>
+                <option value="40">40 questions</option>
+              </select>
+            )}
             <select name="mode" defaultValue="tutor" className="h-9 rounded-[6px] border border-border bg-surface px-2 text-[14px]" aria-label="Session mode">
               <option value="tutor">Tutor</option>
               <option value="timed">Timed</option>
             </select>
-            <Button type="submit">
-              <ArgoMark className="size-4" apex="current" /> Start ARGO session
-            </Button>
+            <SubmitButton><ArgoMark className="size-4" apex="current" /> Start ARGO session</SubmitButton>
           </form>
-        }
+        ) : (
+          <Button asChild><Link href="/study/upgrade">Continue with lifetime access <ArrowRight className="size-4" /></Link></Button>
+        )}
       />
+      {trial && (
+        <p className="mb-5 text-sm text-muted">Free trial · {trial.questions} questions and {trial.sessions} adaptive sessions remaining</p>
+      )}
       {errorParam && (
         <p className="mb-6 rounded-[8px] bg-incorrect-soft px-4 py-3 text-[14px] font-medium text-incorrect">
           {errorParam === "bank" ? "No questions are available for a session yet." : errorParam}
@@ -135,6 +100,7 @@ export default async function ArgoPage({ searchParams }: PageProps<"/argo">) {
           <p className="text-[13px] text-muted">Readiness index</p>
           <p className="mt-1 text-[64px] font-[750] leading-none tracking-[-0.03em]">{Math.round(insights.readiness)}</p>
           <p className="mt-2 max-w-[42ch] text-[13.5px] text-muted">
+            {insights.totals.answered <= TRIAL.calibration && "Provisional estimate based on early practice. "}
             Blueprint-weighted mastery across all 19 systems. Untested systems count as unknown, so coverage raises it as much as accuracy does.
           </p>
           <div className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-4">

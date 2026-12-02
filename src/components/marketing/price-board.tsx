@@ -37,14 +37,14 @@ export function CountUp({ to, prefix = "", suffix = "", duration = 1.6, delay = 
   return (
     <span ref={ref} className={cn("readout tabular-nums", className)}>
       <span className="sr-only">{fmt(to)}</span>
-      <span aria-hidden>{fmt(reduce ? to : value)}</span>
+      <span aria-hidden className="motion-reduce:hidden">{fmt(value)}</span>
+      <span aria-hidden className="hidden motion-reduce:inline">{fmt(to)}</span>
     </span>
   );
 }
 
-// The pricing page's first screen: Argonaut's price, then every other bank's, as bars on one scale.
+// Argonaut's price and the other banks' prices on a shared scale.
 export function PriceBoard({ rows, checked, compareHref }: { rows: BoardRow[]; checked: string; compareHref: string }) {
-  const reduce = useReducedMotion();
   const max = Math.max(...rows.map((r) => r.usd));
   const us = rows.find((r) => r.argonaut)!;
   const others = rows.filter((r) => !r.argonaut).sort((a, b) => b.usd - a.usd);
@@ -71,9 +71,9 @@ export function PriceBoard({ rows, checked, compareHref }: { rows: BoardRow[]; c
             <div className="order-last col-span-2 md:order-none md:col-span-1">
               <div className="h-3 overflow-hidden rounded-full bg-on-ink/[0.07] sm:h-4">
                 <motion.div
-                  className={cn("h-full origin-left rounded-full", r.argonaut ? "bg-signal" : "bg-on-ink-muted/70")}
+                  className={cn("h-full origin-left rounded-full motion-reduce:transform-none!", r.argonaut ? "bg-signal" : "bg-on-ink-muted/70")}
                   style={{ width: `${Math.max((r.usd / max) * 100, 2.5)}%` }}
-                  initial={reduce ? false : { scaleX: 0 }}
+                  initial={{ scaleX: 0 }}
                   whileInView={{ scaleX: 1 }}
                   viewport={{ once: true }}
                   transition={{ duration: 1.4, delay: 0.15 + i * 0.12, ease: EASE }}

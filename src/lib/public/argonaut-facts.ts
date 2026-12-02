@@ -1,5 +1,5 @@
 import type { BankStats } from "@/lib/public/content";
-import { OFFERS, formatUsd } from "@/lib/plans";
+import { OFFERS, TRIAL, formatUsd } from "@/lib/plans";
 
 // Argonaut's side of the comparison and alternatives pages, from live bank stats, so every page
 // states the same numbers. Keep these as plain facts the reader can check on the site.
@@ -50,7 +50,7 @@ export function argonautFacts(stats: BankStats | null): ArgonautFacts {
       accuracy: "Every question written to the NBME Item-Writing Guide, mapped to the official USMLE content outline and approved by a clinician (MD or DO)",
       price: `${price} once for Step 1 and Step 2 CK, with no expiry`,
       questions: `${s1} Step 1 and ${s2} Step 2 CK, in one purchase`,
-      free: `${free} free questions with full explanations and ${freeChapters} free Library chapters, no account and no time limit, plus a daily challenge`,
+      free: `${free} free questions with full explanations and ${freeChapters} free Library chapters, no account and no time limit, plus a daily challenge. With a free account, ${TRIAL.questions} trial questions and up to ${TRIAL.sessions} adaptive ARGO sessions`,
       adaptive: "ARGO logs 16 data points per answer and builds each session itself: weak spots, confusion drills, spaced retests and coverage scouts",
       updates: latestCreated
         ? `Newest published-bank record created ${latestCreated}${createdLast30Days !== null ? `; ${createdLast30Days} created in the last 30 days` : ""}. Creation is not a publication or review date`

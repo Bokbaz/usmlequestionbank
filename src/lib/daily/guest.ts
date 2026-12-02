@@ -28,7 +28,8 @@ export function peekGuestToken(): string | null {
 export async function claimGuestDaily(supabase: SupabaseClient): Promise<boolean> {
   const token = peekGuestToken();
   if (!token) return false;
-  const { data } = await supabase.rpc("daily_claim", { p_guest: token });
+  const { data, error } = await supabase.rpc("daily_claim", { p_guest: token });
+  if (error) return false;
   try {
     localStorage.removeItem(KEY);
   } catch {}

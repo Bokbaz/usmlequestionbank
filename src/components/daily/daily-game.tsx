@@ -9,15 +9,15 @@ import { Countdown } from "@/components/daily/countdown";
 import { OptionRow } from "@/components/player/option-row";
 import { Stem } from "@/components/player/stem";
 import { Explanation } from "@/components/player/explanation";
-import { Markdown } from "@/components/markdown";
 import type { PlayerItem } from "@/components/player/types";
 import { createClient } from "@/lib/supabase/client";
 import { getGuestToken, peekGuestToken } from "@/lib/daily/guest";
+import { dailyPracticePath } from "@/lib/daily/practice";
 import type { DailyState } from "@/lib/daily/types";
 import { cn, formatClock, formatSeconds } from "@/lib/utils";
 import { useNow } from "@/hooks/use-now";
 
-export function DailyGame({ initial }: { initial: DailyState | null }) {
+export function DailyGame({ initial, systemSlugs }: { initial: DailyState | null; systemSlugs: Record<string, string> }) {
   const supabase = useMemo(() => createClient(), []);
   const [state, setState] = useState<DailyState | null>(initial);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
@@ -192,6 +192,8 @@ export function DailyGame({ initial }: { initial: DailyState | null }) {
   // ---------------------------------------------------------------- done
   const r = p?.result;
   const review = p?.review;
+  const systemSlug = state.system ? systemSlugs[state.system] : null;
+  const practice = systemSlug ? dailyPracticePath({ exam: state.exam === "step2ck" ? "step2ck" : "step1", system: systemSlug, reference: state.day, harder: r?.is_correct }) : null;
   const topPct = r && r.players > 1 ? Math.max(1, Math.round((100 * r.rank) / r.players)) : null;
   const shareText = r
     ? `Argonaut Daily #${state.number} ${r.is_correct ? "✅" : "❌"}${r.is_correct ? ` ${formatSeconds(r.time_ms)}` : ""}${r.is_correct && topPct ? ` · top ${topPct}%` : ""}\n${typeof window !== "undefined" ? window.location.origin : ""}/daily`
@@ -202,7 +204,7 @@ export function DailyGame({ initial }: { initial: DailyState | null }) {
           position: 0,
           question_id: "",
           code: `Daily #${state.number}`,
-          exam: "step1",
+          exam: state.exam ?? "step1",
           stem: p.stem,
           lead_in: p.lead_in,
           media: p.media ?? [],
@@ -261,14 +263,16 @@ export function DailyGame({ initial }: { initial: DailyState | null }) {
             </Button>
           </div>
         </div>
-        {signedIn === false && (
-          <div className={cn("mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[10px] p-5", r?.is_correct ? "bg-on-ink/[0.06]" : "bg-brand-soft")}>
+        {practice && (
+          <div className={cn("mt-8 flex flex-wrap items-center justify-between gap-4 rounded-[8px] p-5", r?.is_correct ? "bg-on-ink/[0.06]" : "bg-brand-soft")}>
             <div>
-              <p className="text-[16px] font-semibold">{r?.is_correct && r.score > 0 ? `Claim rank #${r.rank} and start your streak` : "Save your result and start a streak"}</p>
-              <p className={cn("mt-1 text-[14px]", r?.is_correct ? "text-on-ink-muted" : "text-brand-strong")}>Free account. Your answer moves onto the leaderboard instantly.</p>
+              <p className="text-[16px] font-semibold">{r?.is_correct ? "Go deeper on this topic" : "How well do you know this topic?"}</p>
+              <p className={cn("mt-1 text-[14px]", r?.is_correct ? "text-on-ink-muted" : "text-brand-strong")}>
+                Keep practicing {state.system}. Free to start, no credit card needed.
+              </p>
             </div>
             <Button asChild variant={r?.is_correct ? "ink" : "primary"} size="lg">
-              <Link href="/signup?next=/daily">Create free account</Link>
+              <Link href={signedIn ? practice : `/signup?next=${encodeURIComponent(practice)}`}>Practice 5 related questions</Link>
             </Button>
           </div>
         )}
@@ -299,19 +303,7 @@ export function DailyGame({ initial }: { initial: DailyState | null }) {
               />
             ))}
           </div>
-          {signedIn ? (
-            <Explanation item={item} review={review} showArticleLink celebrate={justAnswered} />
-          ) : (
-            <div className="mt-8 border-t border-border pt-7">
-              <Markdown>{review.explanation.split("\n\n").slice(0, 2).join("\n\n")}</Markdown>
-              <div className="mt-6 rounded-[10px] bg-panel p-5">
-                <p className="font-semibold">The full breakdown of every answer choice is free with an account.</p>
-                <Button asChild className="mt-3">
-                  <Link href="/signup?next=/daily">Create free account</Link>
-                </Button>
-              </div>
-            </div>
-          )}
+          <Explanation item={item} review={review} showArticleLink={Boolean(signedIn)} celebrate={justAnswered} />
         </div>
       ) : null}
     </div>

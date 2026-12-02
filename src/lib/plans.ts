@@ -42,11 +42,13 @@ export const OFFERS = {
 
 export type OfferKey = keyof typeof OFFERS;
 
+export const TRIAL = { questions: 50, sessions: 3, blockSize: 10, calibration: 20 } as const;
+
 export const FREE_FEATURES = [
-  "The Daily Challenge and leaderboard",
-  "Sample questions with full explanations",
-  "Free Library chapters",
-  "Basic stats",
+  `${TRIAL.questions} practice questions across both exams`,
+  `Up to ${TRIAL.sessions} adaptive ARGO sessions within those ${TRIAL.questions} questions`,
+  "Full personalized study analytics",
+  "Free Library chapters and Daily Challenges",
 ];
 
 export function planAllows(plan: PlanTier | null | undefined, min: PlanTier) {

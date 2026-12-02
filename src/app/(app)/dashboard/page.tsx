@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Brain, CirclePlay, Layers3, Lock, Zap } from "lucide-react";
+import { ArrowRight, Brain, CirclePlay, Layers3, Zap } from "lucide-react";
 import { PageHeader, Panel, SectionTitle } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,10 @@ import { Stat, StatCell, StatRow } from "@/components/charts/stat";
 import { effectivePlan, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getArgoInputs, getInsights } from "@/lib/argo/data";
-import { planAllows } from "@/lib/plans";
+import { planAllows, TRIAL } from "@/lib/plans";
+import { getStudyTrial, trialArgoReady } from "@/lib/study-trial";
+import { ProgressBar } from "@/components/ui/misc";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { quickStart, startArgoSession } from "@/app/actions/tests";
 import type { DailyState } from "@/lib/daily/types";
 import { daysUntil, formatSeconds, pct } from "@/lib/utils";
@@ -28,19 +31,61 @@ export default async function DashboardPage() {
   if (profile && !profile.onboarded) redirect("/welcome");
   const plan = effectivePlan(profile);
   const supabase = await createClient();
-  const [insights, testsRes, dailyRes, dueRes] = await Promise.all([
+  const [insights, testsRes, dailyRes, dueRes, completedRes, trial] = await Promise.all([
     getInsights(),
     supabase.from("tests").select("id, name, kind, mode, status, question_count, correct_count, answered_count, created_at, completed_at").order("created_at", { ascending: false }).limit(6),
     supabase.rpc("daily_today", { p_guest: null }),
     supabase.from("flashcards").select("id", { count: "exact", head: true }).lte("due_at", new Date().toISOString()),
+    supabase.from("tests").select("id").eq("status", "completed").gt("answered_count", 0).limit(1),
+    getStudyTrial(),
   ]);
   const tests = testsRes.data ?? [];
   const daily = dailyRes.data as DailyState | null;
   const active = tests.find((t) => t.status !== "completed");
-  const isNew = insights.totals.firstAttempts === 0;
+  const answered = insights.totals.answered;
+  const canStartArgo = planAllows(plan, "argo") || trialArgoReady(trial);
+  const isNew = answered === 0;
   const daysToExam = profile?.exam_date ? daysUntil(profile.exam_date) : null;
   const name = profile?.display_name?.split(" ")[0] ?? "there";
   const examLabel = profile?.target_exam === "step2ck" ? "Step 2 CK" : profile?.target_exam === "step3" ? "Step 3" : "Step 1";
+  if (!completedRes.error && !completedRes.data?.length) {
+    return (
+      <>
+        <PageHeader eyebrow="Your study plan" title="Let’s build your study profile" description="Your first answers help ARGO see which topics need more practice." />
+        <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
+          <Panel className="p-5 sm:p-7">
+            <div className="flex items-center justify-between gap-3 text-sm font-semibold">
+              <span>Calibration progress</span>
+              <span className="tabular">{Math.min(answered, TRIAL.calibration)} / {TRIAL.calibration}</span>
+            </div>
+            <ProgressBar value={100 * Math.min(answered, TRIAL.calibration) / TRIAL.calibration} className="mt-3" aria-label="Calibration progress" />
+            <div className="mt-7 border-t border-border pt-6">
+              <h2 className="text-xl font-bold">{active ? "Finish your study block" : "10-question diagnostic block"}</h2>
+              <p className="mt-2 text-sm text-muted">{active ? `${active.question_count} questions · ${active.mode} mode` : `${examLabel} · Tutor mode · About 15 minutes`}</p>
+              {active ? (
+                <Button asChild size="lg" className="mt-5"><Link href={`/test/${active.id}`}>Resume block <ArrowRight className="size-4" aria-hidden /></Link></Button>
+              ) : trial?.questions === 0 ? (
+                <Button asChild size="lg" className="mt-5"><Link href="/study/upgrade">Continue with lifetime access</Link></Button>
+              ) : (
+                <form action={quickStart} className="mt-5">
+                  <input type="hidden" name="count" value={TRIAL.blockSize} />
+                  <input type="hidden" name="diagnostic" value="true" />
+                  <SubmitButton size="lg">Start my first block <ArrowRight className="size-4" aria-hidden /></SubmitButton>
+                </form>
+              )}
+            </div>
+          </Panel>
+          <Panel className="p-5 sm:p-7">
+            <h2 className="text-[17px] font-bold">Your next milestones</h2>
+            <ol className="mt-3 grid divide-y divide-border text-sm">
+              {["Complete a practice block", "Discover your weakest subjects", "Complete an adaptive ARGO session"].map((milestone) => <li key={milestone} className="py-3">{milestone}</li>)}
+            </ol>
+            {trial && <p className="mt-3 text-sm font-semibold text-brand-strong">Free trial · {trial.questions} questions remaining</p>}
+          </Panel>
+        </div>
+      </>
+    );
+  }
   const weakest = insights.systems
     .filter((s) => s.n > 0 && s.accuracy != null)
     .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0))
@@ -66,18 +111,33 @@ export default async function DashboardPage() {
             <Button asChild variant="secondary">
               <Link href="/qbank">Create test</Link>
             </Button>
-            {planAllows(plan, "argo") ? (
+            {canStartArgo && (!trial || answered >= TRIAL.calibration) && (
               <form action={startArgoSession}>
-                <input type="hidden" name="size" value="20" />
-                <Button type="submit">
-                  <Brain className="size-4" /> Start ARGO session
-                </Button>
+                <SubmitButton><Brain className="size-4" /> Start ARGO session</SubmitButton>
               </form>
-            ) : null}
+            )}
           </>
         }
       />
 
+      {trial && (
+        <Panel className="mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
+          <div>
+            <h2 className="font-bold">{answered < TRIAL.calibration && trial.questions > 0 ? "Keep building your study profile" : "Your study trial"}</h2>
+            <p className="mt-1 text-sm text-muted">
+              {Math.min(answered, TRIAL.calibration)} / {TRIAL.calibration} calibration answers · {trial.questions} trial questions · {trial.sessions} ARGO sessions remaining
+            </p>
+          </div>
+          {!active && answered < TRIAL.calibration && trial.questions > 0 ? (
+            <form action={quickStart}>
+              <input type="hidden" name="count" value={Math.min(trial.questions, TRIAL.blockSize, TRIAL.calibration - answered)} />
+              <SubmitButton>Continue calibration</SubmitButton>
+            </form>
+          ) : !canStartArgo && (
+            <Button asChild><Link href="/study/upgrade">Continue with lifetime access</Link></Button>
+          )}
+        </Panel>
+      )}
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
         <div className="grid content-start gap-6">
           <Panel>
@@ -126,17 +186,9 @@ export default async function DashboardPage() {
                       : "Keep answering to sharpen your model."
                 }
                 action={
-                  planAllows(plan, "argo") ? (
-                    <Button asChild size="sm" variant="secondary">
-                      <Link href="/argo">Open ARGO</Link>
-                    </Button>
-                  ) : (
-                    <Button asChild size="sm" variant="secondary">
-                      <Link href="/pricing?from=argo">
-                        <Lock className="size-3.5" /> Unlock
-                      </Link>
-                    </Button>
-                  )
+                  <Button asChild size="sm" variant="secondary">
+                    <Link href="/argo">Open ARGO</Link>
+                  </Button>
                 }
               />
               {(dueRes.count ?? 0) > 0 && (
@@ -154,54 +206,30 @@ export default async function DashboardPage() {
             </ul>
           </Panel>
 
-          {isNew ? (
-            <Panel className="p-6">
-              <p className="eyebrow text-brand-strong">First block</p>
-              <h2 className="mt-2 text-[22px] font-[750] tracking-[-0.015em]">Start with ten questions in tutor mode</h2>
-              <p className="mt-2 max-w-[60ch] text-[15px] text-muted">
-                Tutor mode shows the explanation after each answer. Every answer feeds ARGO, so your dashboard fills in as you go.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <form action={quickStart}>
-                  <input type="hidden" name="mode" value="tutor" />
-                  <input type="hidden" name="count" value="10" />
-                  <Button type="submit" size="lg">
-                    Start 10 questions <ArrowRight className="size-4" />
-                  </Button>
-                </form>
-                <Button asChild size="lg" variant="secondary">
-                  <Link href="/qbank">Build a custom block</Link>
-                </Button>
-              </div>
-            </Panel>
-          ) : (
-            <>
-              <StatRow>
-                <StatCell>
-                  <Stat label="Answered" value={insights.totals.firstAttempts.toLocaleString()} context={`${insights.totals.omitted} omitted`} />
-                </StatCell>
-                <StatCell>
-                  <Stat
-                    label="Accuracy"
-                    value={pct(insights.totals.accuracy)}
-                    context={insights.peerAccuracy != null ? `All users ${pct(insights.peerAccuracy)}` : "Peer average appears with more users"}
-                  />
-                </StatCell>
-                <StatCell>
-                  <Stat label="Percentile" value={insights.percentile != null ? `${insights.percentile}th` : "–"} context={insights.percentile != null ? `Among ${insights.peerCount} active users` : "Needs 20 answers"} />
-                </StatCell>
-                <StatCell>
-                  <Stat label="ARGO readiness" value={planAllows(plan, "argo") ? Math.round(insights.readiness) : <Lock className="mt-1 size-5 text-faint" />} context={planAllows(plan, "argo") ? "Blueprint-weighted mastery, 0 to 100" : "ARGO plan"} />
-                </StatCell>
-              </StatRow>
-              <BarList
-                title="Weakest systems"
-                subtitle="First-attempt accuracy; the tick shows all users"
-                rows={weakest.map((s) => ({ label: s.name, value: s.accuracy, n: s.n, peer: peerBySystem.get(s.id) ?? null }))}
-                showPeers
+          <StatRow>
+            <StatCell>
+              <Stat label="Answered" value={insights.totals.firstAttempts.toLocaleString()} context={`${insights.totals.omitted} omitted`} />
+            </StatCell>
+            <StatCell>
+              <Stat
+                label="Accuracy"
+                value={pct(insights.totals.accuracy)}
+                context={insights.peerAccuracy != null ? `All users ${pct(insights.peerAccuracy)}` : "Peer average appears with more users"}
               />
-            </>
-          )}
+            </StatCell>
+            <StatCell>
+              <Stat label="Percentile" value={insights.percentile != null ? `${insights.percentile}th` : "–"} context={insights.percentile != null ? `Among ${insights.peerCount} active users` : "Needs 20 answers"} />
+            </StatCell>
+            <StatCell>
+              <Stat label="ARGO readiness" value={Math.round(insights.readiness)} context={answered <= TRIAL.calibration ? "Provisional estimate" : "Blueprint-weighted mastery, 0 to 100"} />
+            </StatCell>
+          </StatRow>
+          <BarList
+            title="Weakest systems"
+            subtitle="First-attempt accuracy; the tick shows all users"
+            rows={weakest.map((s) => ({ label: s.name, value: s.accuracy, n: s.n, peer: peerBySystem.get(s.id) ?? null }))}
+            showPeers
+          />
         </div>
 
         <div className="grid content-start gap-6">

@@ -8,7 +8,6 @@ import { TimingTower } from "@/components/marketing/timing-tower";
 import { Telemetry } from "@/components/marketing/telemetry";
 import { Reveal } from "@/components/marketing/reveal";
 import { AnswerTrace } from "@/components/marketing/answer-trace";
-import { SellingPoints } from "@/components/marketing/selling-points";
 import { ExamDemo } from "@/components/marketing/exam-demo";
 import { NuggetDemo } from "@/components/marketing/nugget-demo";
 import { LibraryDemo } from "@/components/marketing/library-demo";
@@ -18,6 +17,7 @@ import { Testimonials } from "@/components/marketing/testimonials";
 import { Faq, PRODUCT_FAQ } from "@/components/marketing/faq";
 import { Ruler } from "@/components/marketing/ruler";
 import { JsonLd } from "@/components/seo/json-ld";
+import { OFFERS, TRIAL, formatUsd } from "@/lib/plans";
 import { EXAMS, EXAM_KEYS } from "@/lib/exams";
 import { getBankStats, type BankStats } from "@/lib/public/content";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, pageMetadata } from "@/lib/seo/metadata";
@@ -71,8 +71,6 @@ function HeroBackdrop() {
   );
 }
 
-const HEADLINE = ["The USMLE Qbank", "that studies you."];
-
 const STEPS = [
   { n: "01", t: "Measure", d: "16 data points on every answer. Every second, every changed mind." },
   { n: "02", t: "Find", d: "The exact topics costing you points, ranked by how much." },
@@ -91,142 +89,51 @@ export default async function HomePage() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader compact />
       <main>
         {/* Hero: deep teal */}
         <section className="on-signal relative overflow-hidden bg-brand text-on-brand">
           <HeroBackdrop />
-          <div className="relative mx-auto max-w-[1320px] px-5 pt-28 md:px-8 md:pt-36">
-            <div className="flex items-center gap-4 motion-safe:animate-[fade-up_700ms_var(--ease-out-expo)_both]">
-              <p className="eyebrow">USMLE Step 1 &amp; Step 2 CK question bank</p>
-              <span className="h-px flex-1 bg-on-brand/30" />
-              <p className="readout hidden text-[12px] text-on-brand-muted sm:block">ARGO · 16 channels · live</p>
-            </div>
-
-            <h1 className="display mt-8 text-[clamp(34px,9.4vw,132px)] font-bold">
-              {HEADLINE.map((line, i) => (
-                <span key={line} className="block overflow-hidden pb-[0.06em]">
-                  <span
-                    className="block motion-safe:animate-[rise_1s_var(--ease-out-expo)_both]"
-                    style={{ animationDelay: `${120 + i * 110}ms` }}
-                  >
-                    {i === 1 ? (
-                      <>
-                        that <span className="text-signal">studies you.</span>
-                      </>
-                    ) : (
-                      line
-                    )}
-                  </span>
-                  {i === 0 ? " " : null}
-                </span>
-              ))}
-            </h1>
-
-            <div className="mt-12 grid gap-12 border-t border-on-brand/30 pb-14 pt-9 lg:mt-14 lg:grid-cols-[1fr_440px] lg:gap-16">
-              <div className="motion-safe:animate-[fade-up_900ms_var(--ease-out-expo)_450ms_both]">
-                <p className="max-w-[40ch] text-[19px] font-medium leading-[1.5] md:text-[22px]">
-                  Powered by <strong className="font-bold">ARGO</strong>, our algorithm that learns your weak spots over time, then
-                  tailors your questions to fix them.
+          <div className="relative mx-auto max-w-[1320px] px-5 pb-9 pt-27 md:px-8 md:pb-12 md:pt-34">
+            <div className="grid items-center gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+              <div>
+                <p className="eyebrow text-on-brand-muted">USMLE Step 1 &amp; Step 2 CK</p>
+                <h1 className="display mt-5 max-w-[14ch] text-[clamp(42px,6.2vw,90px)] font-bold leading-[0.99]">
+                  Study smarter. Know what to study next.
+                </h1>
+                <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-on-brand-muted sm:text-[19px]">
+                  {stats ? `${stats.total.toLocaleString("en-US")} exam-style questions` : "Exam-style questions"} and an adaptive study engine that builds practice around your weak spots.
                 </p>
-                <div className="mt-9 flex flex-wrap items-center gap-3">
-                  <Button asChild variant="carbon" size="xl" className="group">
-                    <Link href="/signup">
-                      Start free <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </Link>
+                <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <Button asChild size="xl" variant="carbon" className="h-auto min-h-13 whitespace-normal py-3 text-left">
+                    <Link href="/signup">Start your free practice block <ArrowRight className="size-4 shrink-0" aria-hidden /></Link>
                   </Button>
-                  <Button asChild variant="carbon-outline" size="xl">
-                    <Link href="/daily">Try today&apos;s question</Link>
-                  </Button>
+                  <Link href="/pricing" className="text-sm font-bold text-on-brand underline decoration-on-brand/60 underline-offset-4">
+                    {formatUsd(OFFERS.access.amountUsd)} lifetime access
+                  </Link>
                 </div>
-                <p className="mt-4 text-[14px] font-medium text-on-brand-muted">
-                  Free to start. <span className="text-on-brand">$48 for lifetime access</span> when you&apos;re ready.
-                </p>
+                <p className="mt-3 text-sm text-on-brand-muted">No credit card required</p>
               </div>
-              <div className="relative z-10 motion-safe:animate-[fade-up_1s_var(--ease-out-expo)_600ms_both]">
-                <TimingTower />
-              </div>
+              <ExampleStudyProfile />
             </div>
-
-            <AnswerTrace className="motion-safe:animate-[fade-up_1s_var(--ease-out-expo)_800ms_both]" />
-            <div className="h-14" />
+            {stats && (
+              <dl className="mt-9 flex flex-wrap gap-x-8 gap-y-3 border-t border-on-brand/25 pt-5 text-sm md:mt-12 md:gap-x-12">
+                <div className="flex items-baseline gap-2"><dt className="text-on-brand-muted">Questions</dt><dd className="order-first tabular text-lg font-bold">{stats.total.toLocaleString("en-US")}</dd></div>
+                <div className="flex items-baseline gap-2"><dt className="text-on-brand-muted">Library chapters</dt><dd className="order-first tabular text-lg font-bold">{stats.chapters.toLocaleString("en-US")}</dd></div>
+                <div className="flex items-baseline gap-2"><dt className="text-on-brand-muted">One-time payment</dt><dd className="order-first tabular text-lg font-bold">{formatUsd(OFFERS.access.amountUsd)}</dd></div>
+              </dl>
+            )}
           </div>
           <Ruler id="ruler-hero" className="relative block text-on-brand/50" />
         </section>
 
-        <Testimonials />
-
-        {/* Why Argonaut: the three selling points, straight after the hero */}
-        <section className="bg-bg">
-          <div className="mx-auto max-w-[1320px] px-5 pb-20 pt-24 md:px-8 md:pb-28 md:pt-32">
-            <Reveal className="grid gap-6 pb-14 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-8">
-                <p className="eyebrow text-brand-strong">Why Argonaut</p>
-                <h2 className="display mt-6 max-w-[18ch] text-[clamp(38px,5vw,76px)] font-bold">
-                  Built to move your score. Priced so you can afford it.
-                </h2>
-              </div>
-              <p className="max-w-[38ch] text-[17px] leading-relaxed text-muted lg:col-span-4">
-                Our whole job is getting you the score you want: a Step 1 pass you never had to sweat, a Step 2 CK score you&apos;re proud
-                of. Here&apos;s how.
-              </p>
-            </Reveal>
-            <SellingPoints />
-          </div>
-        </section>
-
-        <ExamPaths stats={stats} />
-
-        {/* ARGO: the motto, shown as telemetry */}
-        <section id="argo" className="relative bg-ink text-on-ink">
-          <div className="mx-auto max-w-[1320px] px-5 py-28 md:px-8 md:py-36">
-            <Reveal>
-              <div className="flex items-center gap-2.5">
-                <ArgoMark className="size-5 text-on-ink" apex="signal" />
-                <p className="eyebrow text-on-ink-muted">ARGO analytics</p>
-              </div>
-              <h2 className="display mt-7 max-w-[22ch] text-[clamp(34px,4.6vw,68px)] font-bold">
-                Every answer measured. Every weak spot ranked. <span className="text-signal">Then drilled until it closes.</span>
-              </h2>
-            </Reveal>
-
-            <div className="mt-16 grid gap-12 lg:mt-20 lg:grid-cols-[340px_1fr] lg:gap-16">
-              <ol className="grid content-start gap-0">
-                {STEPS.map((s, i) => (
-                  <Reveal
-                    as="li"
-                    key={s.n}
-                    delay={i * 0.08}
-                    className="grid grid-cols-[48px_1fr] gap-2 border-t border-on-ink/15 py-6 first:border-t-2 first:border-signal"
-                  >
-                    <span className="readout text-[14px] text-signal">{s.n}</span>
-                    <div>
-                      <h3 className="display text-[30px] font-bold leading-none">{s.t}</h3>
-                      <p className="mt-3 text-[16px] leading-relaxed text-on-ink-muted">{s.d}</p>
-                    </div>
-                  </Reveal>
-                ))}
-              </ol>
-              <Reveal delay={0.1}>
-                <Telemetry />
-                <p className="mt-4 text-[13px] text-on-ink-muted">
-                  Example data. Dashed lines mark ARGO sessions.{" "}
-                  <Link href="/features/argo" className="font-semibold text-on-ink underline decoration-signal underline-offset-4 hover:text-signal">
-                    How ARGO picks your next questions
-                  </Link>
-                </p>
-              </Reveal>
-            </div>
-          </div>
-        </section>
-
         {/* The questions */}
         <section className="bg-bg">
-          <div className="mx-auto max-w-[1320px] px-5 py-28 md:px-8 md:py-36">
+          <div className="mx-auto max-w-[1320px] px-5 py-18 md:px-8 md:py-24">
             <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
               <Reveal className="lg:col-span-6">
                 <p className="eyebrow text-brand-strong">The questions</p>
-                <h2 className="display mt-6 text-[clamp(36px,4.4vw,64px)] font-bold">Feels like test day. That&apos;s the point.</h2>
+                <h2 className="display mt-6 text-[clamp(36px,4.4vw,64px)] font-bold">Try an exam-style question</h2>
                 <p className="mt-6 max-w-[46ch] text-[18px] leading-relaxed text-muted">
                   Written to the NBME Item-Writing Guide and approved by a clinician before it goes live. Timed blocks run 20 questions
                   in 30 minutes, the same block length as the real exam since May 2026. Every answer choice explained: the right one, and
@@ -265,6 +172,94 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* ARGO: the motto, shown as telemetry */}
+        <section id="argo" className="relative bg-ink text-on-ink">
+          <div className="mx-auto max-w-[1320px] px-5 py-28 md:px-8 md:py-36">
+            <Reveal>
+              <div className="flex items-center gap-2.5">
+                <ArgoMark className="size-5 text-on-ink" apex="signal" />
+                <p className="eyebrow text-on-ink-muted">ARGO analytics</p>
+              </div>
+              <h2 className="display mt-7 max-w-[22ch] text-[clamp(34px,4.6vw,68px)] font-bold">
+                The question bank <span className="text-signal">that studies you.</span>
+              </h2>
+            </Reveal>
+
+            <div className="mt-10"><TimingTower /></div>
+            <div className="mt-12 grid gap-12 lg:grid-cols-[340px_1fr] lg:gap-16">
+              <ol className="grid content-start gap-0">
+                {STEPS.map((s, i) => (
+                  <Reveal
+                    as="li"
+                    key={s.n}
+                    delay={i * 0.08}
+                    className="grid grid-cols-[48px_1fr] gap-2 border-t border-on-ink/15 py-6 first:border-t-2 first:border-signal"
+                  >
+                    <span className="readout text-[14px] text-signal">{s.n}</span>
+                    <div>
+                      <h3 className="display text-[30px] font-bold leading-none">{s.t}</h3>
+                      <p className="mt-3 text-[16px] leading-relaxed text-on-ink-muted">{s.d}</p>
+                    </div>
+                  </Reveal>
+                ))}
+              </ol>
+              <Reveal delay={0.1}>
+                <Telemetry />
+                <p className="mt-4 text-[13px] text-on-ink-muted">
+                  Example data. Dashed lines mark ARGO sessions.{" "}
+                  <Link href="/features/argo" className="font-semibold text-on-ink underline decoration-signal underline-offset-4 hover:text-signal">
+                    How ARGO picks your next questions
+                  </Link>
+                </p>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
+        <ExamPaths stats={stats} />
+
+        <section className="border-b border-border bg-surface">
+          <div className="mx-auto grid max-w-[1320px] gap-5 px-5 py-14 md:grid-cols-[1fr_1fr] md:gap-12 md:px-8 md:py-20">
+            <h2 className="display text-[clamp(32px,4vw,56px)] font-bold">Clinician-approved questions</h2>
+            <div>
+              <p className="max-w-[52ch] text-[17px] leading-relaxed text-muted">Each question is written to the NBME Item-Writing Guide and approved by a clinician before publication.</p>
+              <Link href="/editorial-policy" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-strong underline underline-offset-4">Read our editorial policy <ArrowRight className="size-4" aria-hidden /></Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-panel">
+          <div className="mx-auto grid max-w-[1320px] gap-5 px-5 py-14 md:grid-cols-[1fr_1fr] md:gap-12 md:px-8 md:py-20">
+            <h2 className="display text-[clamp(32px,4vw,56px)] font-bold">Compare USMLE question banks</h2>
+            <div>
+              <p className="max-w-[52ch] text-[17px] leading-relaxed text-muted">See how Argonaut, UWorld, AMBOSS, Kaplan and USMLE-Rx compare on price, exam coverage and adaptive practice.</p>
+              <Link href="/guides/usmle-question-bank-comparison" className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand-strong underline underline-offset-4">See the comparison <ArrowRight className="size-4" aria-hidden /></Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" className="bg-bg">
+          <div className="mx-auto max-w-[1320px] px-5 py-28 md:px-8 md:py-36">
+            <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-8">
+                <p className="eyebrow text-brand-strong">Pricing</p>
+                <h2 className="display mt-6 text-[clamp(36px,4.4vw,64px)] font-bold">
+                  Start free. Keep studying for {formatUsd(OFFERS.access.amountUsd)}.
+                </h2>
+              </div>
+              <p className="max-w-[36ch] text-[18px] leading-relaxed text-muted lg:col-span-4">
+                Try {TRIAL.questions} questions and up to {TRIAL.sessions} adaptive sessions. Lifetime access covers both exams.
+              </p>
+            </Reveal>
+            <Reveal delay={0.1} className="mt-16">
+              <PricingTable />
+            </Reveal>
+          </div>
+        </section>
+
+        <Testimonials />
+
         {/* Nuggets + Library */}
         <section id="library" className="border-y border-border bg-panel">
           <div className="mx-auto grid max-w-[1320px] px-5 md:px-8 lg:grid-cols-2">
@@ -302,24 +297,9 @@ export default async function HomePage() {
 
         <DailyTeaser daily={daily} leaders={leaders} />
 
-        {/* Pricing */}
-        <section id="pricing" className="bg-bg">
-          <div className="mx-auto max-w-[1320px] px-5 py-28 md:px-8 md:py-36">
-            <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-8">
-                <p className="eyebrow text-brand-strong">Pricing</p>
-                <h2 className="display mt-6 text-[clamp(36px,4.4vw,64px)] font-bold">
-                  <span className="whitespace-nowrap">Big-bank</span> quality. Not <span className="whitespace-nowrap">big-bank</span>{" "}
-                  prices.
-                </h2>
-              </div>
-              <p className="max-w-[36ch] text-[18px] leading-relaxed text-muted lg:col-span-4">
-                $48 once for lifetime access. Education should be affordable, and it should never be a subscription.
-              </p>
-            </Reveal>
-            <Reveal delay={0.1} className="mt-16">
-              <PricingTable />
-            </Reveal>
+        <section className="on-signal bg-brand text-on-brand">
+          <div className="mx-auto max-w-[1320px] px-5 py-12 md:px-8">
+            <AnswerTrace />
           </div>
         </section>
 
@@ -374,6 +354,31 @@ export default async function HomePage() {
 }
 
 // The two exam journeys, with live counts from the bank.
+function ExampleStudyProfile() {
+  const subjects = [["Cardiovascular", 84], ["Renal", 72], ["Pharmacology", 56], ["Biostatistics", 39]] as const;
+  return (
+    <figure className="rounded-[8px] border border-on-ink/15 bg-ink px-5 py-5 text-on-ink sm:px-7 sm:py-6">
+      <figcaption className="flex flex-wrap items-center justify-between gap-2 border-b border-on-ink/15 pb-4">
+        <h2 className="flex items-center gap-2 text-base font-bold"><ArgoMark className="size-4" apex="signal" /> Your ARGO study profile</h2>
+        <span className="text-xs text-on-ink-muted">Example</span>
+      </figcaption>
+      <ul className="my-4 grid gap-3">
+        {subjects.map(([subject, accuracy]) => (
+          <li key={subject} className="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3 text-sm sm:grid-cols-[9rem_1fr_2.5rem]">
+            <span>{subject}</span>
+            <span aria-hidden className="h-1.5 rounded-full bg-on-ink/15"><span className="block h-full rounded-full bg-signal" style={{ width: `${accuracy}%` }} /></span>
+            <span className="tabular text-right text-on-ink-muted">{accuracy}%</span>
+          </li>
+        ))}
+      </ul>
+      <div className="border-t border-on-ink/15 pt-4">
+        <p className="text-sm font-bold text-signal">Your recommended next session</p>
+        <p className="mt-1 text-sm leading-relaxed text-on-ink-muted">10 targeted questions on pharmacology and biostatistics.</p>
+      </div>
+    </figure>
+  );
+}
+
 function ExamPaths({ stats }: { stats: BankStats | null }) {
   const copy = {
     step1: "Mechanisms and foundational science through full clinical vignettes, mapped to the Step 1 content outline.",

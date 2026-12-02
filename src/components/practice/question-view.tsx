@@ -11,7 +11,7 @@ const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day
 // A complete public question: vignette, choices, and the full explanation in the HTML (collapsed
 // until the student answers), with who wrote it, when it was last updated and how to report a
 // problem. Used on question pages and as the worked example on the exam pages.
-export function QuestionView({ q, headingLevel = 2 }: { q: PublicQuestion; headingLevel?: 2 | 3 }) {
+export function QuestionView({ q, headingLevel = 2, afterAnswer }: { q: PublicQuestion; headingLevel?: 2 | 3; afterAnswer?: React.ReactNode }) {
   const H = headingLevel === 2 ? "h2" : "h3";
   const correct = q.options.find((o) => o.label === q.correctLabel)!;
   const report = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Problem with question ${q.code}`)}`;
@@ -102,6 +102,8 @@ export function QuestionView({ q, headingLevel = 2 }: { q: PublicQuestion; headi
               </ul>
             </div>
           )}
+
+          {afterAnswer}
 
           {q.chapter && (
             <p className="text-[15px]">

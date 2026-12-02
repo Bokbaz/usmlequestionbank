@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { LEGAL_UPDATED_ISO } from "@/lib/legal";
+import { LEGAL_UPDATED_ISO, TERMS_UPDATED_ISO } from "@/lib/legal";
 import { getLibraryCatalog, getPublicQuestions } from "@/lib/public/content";
 import { GUIDES } from "@/lib/public/guides";
 import { HUBS } from "@/lib/public/hubs";
@@ -29,12 +29,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/about",
     "/editorial-policy",
     "/guides",
-  ].map((path) => ({ url: url(path), lastModified: PAGES_UPDATED }));
+  ].map((path) => ({ url: url(path), lastModified: ["/", "/pricing", "/features/argo"].includes(path) ? TERMS_UPDATED_ISO : PAGES_UPDATED }));
 
   const collections: MetadataRoute.Sitemap = [
     { url: url("/free-usmle-practice-questions"), lastModified: latest(questions.map((q) => q.updatedAt.slice(0, 10))) },
     { url: url("/free-usmle-step-1-questions"), lastModified: latest(questions.filter((q) => q.exam === "step1").map((q) => q.updatedAt.slice(0, 10))) },
     { url: url("/free-usmle-step-2-ck-questions"), lastModified: latest(questions.filter((q) => q.exam === "step2ck").map((q) => q.updatedAt.slice(0, 10))) },
+    { url: url("/daily/step-2-ck") },
     { url: url("/daily"), lastModified: latest(questions.filter((q) => q.daily).map((q) => q.daily!.day)) },
     { url: url("/library"), lastModified: latest(chapters.map((c) => c.updatedAt.slice(0, 10))) },
   ];
@@ -46,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...GUIDES.map((g) => ({ url: url(g.path), lastModified: g.updated })),
     ...questions.map((q) => ({ url: url(q.path), lastModified: q.updatedAt })),
     ...chapters.filter((c) => c.free).map((c) => ({ url: url(`/library/${c.slug}`), lastModified: c.updatedAt })),
-    ...["/terms", "/privacy", "/refunds"].map((path) => ({ url: url(path), lastModified: LEGAL_UPDATED_ISO })),
+    { url: url("/terms"), lastModified: TERMS_UPDATED_ISO },
+    ...["/privacy", "/refunds"].map((path) => ({ url: url(path), lastModified: LEGAL_UPDATED_ISO })),
   ];
 }

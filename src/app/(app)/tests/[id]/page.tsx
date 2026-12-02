@@ -10,10 +10,13 @@ import { ArgoMark } from "@/components/brand/logo";
 import type { PlayerData } from "@/components/player/types";
 import { requireUser, effectivePlan } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { planAllows } from "@/lib/plans";
+import { planAllows, TRIAL } from "@/lib/plans";
+import { getStudyTrial, trialArgoReady } from "@/lib/study-trial";
+import { getInsights } from "@/lib/argo/data";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { ERROR_META, type ErrorType } from "@/lib/argo/model";
 import { formatClock, formatSeconds } from "@/lib/utils";
-import { startArgoSession } from "@/app/actions/tests";
+import { quickStart, startArgoSession } from "@/app/actions/tests";
 
 export const metadata: Metadata = { title: "Results" };
 
@@ -25,7 +28,11 @@ export default async function ResultsPage({ params }: PageProps<"/tests/[id]">) 
   if (error || !data) notFound();
   const { test, items } = data as PlayerData;
   if (test.status !== "completed") redirect(`/test/${id}`);
-  const { data: attempts } = await supabase.from("attempts").select("question_id, error_type, is_correct, time_ms").eq("test_id", id);
+  const [{ data: attempts }, trial, insights] = await Promise.all([
+    supabase.from("attempts").select("question_id, error_type, is_correct, time_ms").eq("test_id", id),
+    getStudyTrial(),
+    getInsights(),
+  ]);
   const errorByQ = new Map((attempts ?? []).map((a) => [a.question_id, a.error_type as ErrorType | null]));
   const correct = items.filter((i) => i.state.is_correct).length;
   const omitted = items.filter((i) => !i.state.selected_option_id).length;
@@ -47,7 +54,8 @@ export default async function ResultsPage({ params }: PageProps<"/tests/[id]">) 
       else if (s.selected_option_id === correctId) changes.i2c++;
     }
   }
-  const argo = planAllows(effectivePlan(profile), "argo");
+  const argo = planAllows(effectivePlan(profile), "argo") || trialArgoReady(trial);
+  const calibrationLeft = trial ? Math.max(0, TRIAL.calibration - insights.totals.answered) : 0;
 
   return (
     <>
@@ -60,21 +68,28 @@ export default async function ResultsPage({ params }: PageProps<"/tests/[id]">) 
             <Button asChild variant="secondary">
               <Link href={`/test/${id}?q=1`}>Review all</Link>
             </Button>
-            {argo ? (
+            {trial && trial.questions > 0 && calibrationLeft > 0 && test.kind !== "argo" ? (
+              <form action={quickStart}>
+                <input type="hidden" name="count" value={Math.min(trial.questions, TRIAL.blockSize, calibrationLeft)} />
+                <SubmitButton>Continue calibration</SubmitButton>
+              </form>
+            ) : argo ? (
               <form action={startArgoSession}>
-                <input type="hidden" name="size" value="20" />
-                <Button type="submit">
-                  <ArgoMark className="size-4" apex="current" /> Next ARGO session
-                </Button>
+                <SubmitButton><ArgoMark className="size-4" apex="current" /> {test.kind === "argo" ? "Next ARGO session" : "Start adaptive ARGO session"}</SubmitButton>
               </form>
             ) : (
               <Button asChild>
-                <Link href="/qbank">New block</Link>
+                <Link href={trial ? "/study/upgrade" : "/qbank"}>{trial ? "Continue with lifetime access" : "New block"}</Link>
               </Button>
             )}
           </>
         }
       />
+      {trial && (
+        <p className="mb-5 text-sm text-muted">
+          {Math.min(insights.totals.answered, TRIAL.calibration)} / {TRIAL.calibration} calibration answers · Early results are provisional. <Link href="/argo" className="font-semibold text-brand-strong hover:underline">View your study insights</Link>
+        </p>
+      )}
       <StatRow className="mb-6">
         <StatCell>
           <Stat label="Score" value={`${score}%`} context={`${correct} of ${items.length} correct`} />
@@ -107,7 +122,7 @@ export default async function ResultsPage({ params }: PageProps<"/tests/[id]">) 
           </ul>
           {!argo && (
             <p className="mt-3 text-[13px] text-muted">
-              ARGO turns these patterns into targeted sessions. <Link href="/pricing?from=results" className="font-semibold text-brand-strong hover:underline">Unlock ARGO</Link>
+              ARGO turns these patterns into targeted sessions. <Link href="/study/upgrade" className="font-semibold text-brand-strong hover:underline">Unlock ARGO</Link>
             </p>
           )}
         </Panel>

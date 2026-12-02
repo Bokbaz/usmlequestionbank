@@ -4,15 +4,15 @@ import { DailyGame } from "@/components/daily/daily-game";
 import { Faq, type FaqItem } from "@/components/marketing/faq";
 import { QuestionRows } from "@/components/practice/question-list";
 import { JsonLd } from "@/components/seo/json-ld";
-import { getDailyArchive } from "@/lib/public/content";
+import { getDailyArchive, getTaxonomy } from "@/lib/public/content";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbs, faqPage, itemList, webPage } from "@/lib/seo/schema";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { DailyState } from "@/lib/daily/types";
 
-const TITLE = "Daily USMLE Step 1 Question Challenge";
+const TITLE = "USMLE Step 1 Question of the Day – Free Daily Practice";
 const DESCRIPTION =
-  "One hard USMLE Step 1 question a day, two minutes on the clock and a global leaderboard. Free, no account needed. Past questions stay free with explanations.";
+  "Answer a new USMLE Step 1 practice question every day. Read the full clinical explanation, test your knowledge and track your progress for free.";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/daily", ownImage: true });
 
@@ -46,7 +46,10 @@ const FAQ: FaqItem[] = [
 const fmtDay = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 
 export default async function DailyPage() {
-  const [{ data }, archive] = await Promise.all([createPublicClient().rpc("daily_today", { p_guest: null }), getDailyArchive().catch(() => [])]);
+  const [{ data }, archive, taxonomy] = await Promise.all([
+    createPublicClient().rpc("daily_today", { p_guest: null }), getDailyArchive().catch(() => []), getTaxonomy(),
+  ]);
+  const systemSlugs = Object.fromEntries(taxonomy.systems.map((system) => [system.short, system.slug]));
   const today = (data as DailyState) ?? null;
   const crumbs = [
     { name: "Home", path: "/" },
@@ -59,14 +62,19 @@ export default async function DailyPage() {
         <p className="eyebrow text-brand-strong">
           {today?.available ? `Daily Challenge #${today.number} · ${fmtDay(today.day)}` : "Daily Challenge"}
         </p>
-        <h1 className="display mt-4 text-[clamp(34px,4.4vw,56px)] font-bold">Daily USMLE Challenge</h1>
+        <h1 className="display mt-4 text-[clamp(34px,4.4vw,56px)] font-bold">USMLE Step 1 Question of the Day</h1>
         <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-muted">
-          One hard Step 1 question a day{today?.system ? `. Today's is from ${today.system}` : ""}. Two minutes on the clock, ranked by speed, free to play without
-          an account.
+          {today?.exam === "step2ck"
+            ? "Today’s scheduled challenge is a Step 2 CK question. The next ranked challenge will be Step 1."
+            : `One hard Step 1 question a day${today?.system ? `. Today’s is from ${today.system}` : ""}.`}
+          {" "}Two minutes on the clock, ranked by speed, free to play without an account.
         </p>
       </header>
 
-      <DailyGame initial={today} />
+      <DailyGame initial={today} systemSlugs={systemSlugs} />
+      <p className="mt-5 text-sm text-muted">
+        Studying for Step 2 CK? <Link href="/daily/step-2-ck" className="font-semibold text-brand-strong underline underline-offset-3">Try today’s Step 2 CK question</Link>
+      </p>
 
       <section className="mt-16 grid gap-8 border-t-2 border-text pt-8 md:grid-cols-3">
         {[

@@ -1,4 +1,4 @@
-import { OFFERS, formatUsd } from "@/lib/plans";
+import { OFFERS, TRIAL, formatUsd } from "@/lib/plans";
 import { SUPPORT_EMAIL } from "@/lib/utils";
 
 // Legal copy, in one place. Keep it in plain English and in step with what the product does:
@@ -6,6 +6,8 @@ import { SUPPORT_EMAIL } from "@/lib/utils";
 
 export const LEGAL_UPDATED = "10 October 2026";
 export const LEGAL_UPDATED_ISO = "2026-10-10";
+export const TERMS_UPDATED = "2 December 2026";
+export const TERMS_UPDATED_ISO = "2026-12-02";
 
 // Refunds for Full access: inside this window and under this much use, no questions asked.
 export const REFUND_DAYS = 14;
@@ -27,7 +29,7 @@ You must be at least 18, or the age of majority where you live, to create an acc
 
 ## 2. What you get
 
-**Free.** A free account includes the Daily Challenge and leaderboard, sample questions with full explanations, free Library chapters and basic stats.
+**Free trial.** A free account includes ${TRIAL.questions} practice questions, up to ${TRIAL.sessions} adaptive ARGO sessions within that allowance, and personalized analytics. Questions count toward the allowance when a block opens. Public practice questions, Daily Challenges and free Library chapters remain available after the trial. A credit card is not required.
 
 **Full access (${ACCESS}, paid once).** Unlocks every question, the full Library and all of ARGO for as long as Argonaut operates the service. It does not renew and there is no expiry date. "Lifetime access" means the lifetime of the service, not of any one feature: we keep improving the product and may add, change or retire individual features, but we won't take away the question bank and analytics you paid for while the service runs. If we ever shut the service down for good, we'll give at least 60 days' notice by email.
 

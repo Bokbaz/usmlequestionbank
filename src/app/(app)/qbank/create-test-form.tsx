@@ -38,22 +38,24 @@ export function CreateTestForm({
   initialCounts,
   defaultExam,
   initialError,
+  maxQuestions,
 }: {
   taxonomy: Tax;
   initialCounts: Counts | null;
   defaultExam: "step1" | "step2ck" | "step3" | null;
   initialError: string | null;
+  maxQuestions: number;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [mode, setMode] = useState<"tutor" | "timed">("tutor");
   const [pace, setPace] = useState("90");
   const [pool, setPool] = useState<string[]>(["unused"]);
-  const [exam, setExam] = useState<"all" | "step1" | "step2ck">(defaultExam === "step2ck" ? "step2ck" : "all");
+  const [exam, setExam] = useState<"all" | "step1" | "step2ck">(defaultExam === "step2ck" || defaultExam === "step1" ? defaultExam : "all");
   const [systems, setSystems] = useState<number[]>([]);
   const [disciplines, setDisciplines] = useState<number[]>([]);
   const [nuggetsOnly, setNuggetsOnly] = useState(false);
-  const [count, setCount] = useState(20);
+  const [count, setCount] = useState(Math.min(20, maxQuestions));
   const [counts, setCounts] = useState<Counts | null>(initialCounts);
   const [loadingCounts, setLoadingCounts] = useState(false);
   const reqId = useRef(0);
@@ -86,7 +88,7 @@ export function CreateTestForm({
   }, [refresh]);
 
   const available = counts?.available ?? 0;
-  const effectiveCount = Math.min(count, Math.max(available, 0), 40);
+  const effectiveCount = Math.min(count, Math.max(available, 0), maxQuestions);
 
   const sortedSystems = useMemo(() => [...taxonomy.systems].sort((a, b) => a.sort - b.sort), [taxonomy.systems]);
   const foundational = taxonomy.disciplines.filter((d) => d.kind === "foundational");
@@ -109,7 +111,8 @@ export function CreateTestForm({
         nuggetsOnly,
         secondsPerQuestion: Number(pace),
       });
-      if (res.error) toast.error(res.error);
+      if (res.trialEnded) router.push("/study/upgrade");
+      else if (res.error) toast.error(res.error);
       else router.push(`/test/${res.id}`);
     });
   }
@@ -247,7 +250,7 @@ export function CreateTestForm({
                 id="count"
                 type="range"
                 min={1}
-                max={40}
+                max={maxQuestions}
                 value={count}
                 onChange={(e) => setCount(Number(e.target.value))}
                 className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-sunken accent-[var(--brand)]"
@@ -255,9 +258,9 @@ export function CreateTestForm({
               <input
                 type="number"
                 min={1}
-                max={40}
+                max={maxQuestions}
                 value={count}
-                onChange={(e) => setCount(Math.max(1, Math.min(40, Number(e.target.value) || 1)))}
+                onChange={(e) => setCount(Math.max(1, Math.min(maxQuestions, Number(e.target.value) || 1)))}
                 className="tabular h-9 w-16 rounded-[6px] border border-border bg-surface px-2 text-center text-[15px] font-semibold"
                 aria-label="Number of questions"
               />

@@ -28,6 +28,7 @@ export type DailyState = {
   day: string;
   number: number;
   available: boolean;
+  exam?: "step1" | "step2ck" | "step3";
   time_limit_s: number;
   system: string | null;
   discipline: string | null;

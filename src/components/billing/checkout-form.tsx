@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CheckoutSummary } from "@/components/billing/checkout-summary";
 import { checkoutAppearance, type CheckoutTheme } from "@/lib/checkout-appearance";
-import { OFFERS, formatUsd, type OfferKey } from "@/lib/plans";
+import type { OfferKey } from "@/lib/plans";
 
 const key = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = key ? loadStripe(key) : null;
@@ -42,18 +42,13 @@ function PaymentLoading() {
 export function CheckoutForm({ offer, unlocked, email, configured, writerAvailable }: { offer: OfferKey; unlocked: boolean; email: string; configured: boolean; writerAvailable: boolean }) {
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme === "dark" ? "dark" : resolvedTheme === "light" ? "light" : null;
-  const [includeWriter, setIncludeWriter] = useState(offer === "writer");
-  const includesWriter = offer === "writer" || (writerAvailable && includeWriter);
+  const includesWriter = offer === "writer";
   const [attempt, setAttempt] = useState(0);
   const summary = <CheckoutSummary includesAccess={!unlocked} includesWriter={includesWriter} />;
   const retry = () => setAttempt((n) => n + 1);
 
   return <div>
     <p className="mb-5 break-words text-[13px] text-muted">Your access will be saved to <strong className="font-semibold text-text">{email}</strong>.</p>
-    {offer === "access" && writerAvailable && <label className="mb-6 flex cursor-pointer items-start gap-3 rounded-[6px] border border-border bg-surface p-4">
-      <input type="checkbox" checked={includeWriter} onChange={(e) => setIncludeWriter(e.target.checked)} className="mt-1 size-4 shrink-0 accent-brand" />
-      <span><span className="block text-[14px] font-semibold">Add ARGO Question Generator</span><span className="mt-1 block text-[13px] text-muted">{formatUsd(OFFERS.writer.amountUsd)}/month. Optional. Cancel anytime; lifetime access stays yours.</span></span>
-    </label>}
     {offer === "writer" && !writerAvailable ? <div className="rounded-[8px] border border-border bg-surface p-6" role="status"><p className="font-semibold">ARGO Question Generator is being set up.</p><p className="mt-2 text-[14px] text-muted">You can get lifetime QBank access now and add the generator when it opens.</p><Button asChild className="mt-4"><Link href="/checkout?offer=access">Get lifetime access</Link></Button></div> : configured && stripePromise ? <div className="overflow-hidden rounded-[8px] border border-border bg-surface">
       {theme ? <PaymentBoundary key={`${offer}-${includesWriter}-${attempt}`} summary={summary} retry={retry}>
         <EmbeddedPayment offer={offer} includesAccess={!unlocked} includeWriter={includesWriter} theme={theme} email={email} retry={retry} />

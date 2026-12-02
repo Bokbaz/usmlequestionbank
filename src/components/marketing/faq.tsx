@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { RichText } from "@/components/marketing/rich-text";
 import { REFUND_DAYS, REFUND_MAX_ANSWERED } from "@/lib/legal";
+import { TRIAL } from "@/lib/plans";
 import { SUPPORT_EMAIL } from "@/lib/utils";
 
 export type FaqItem = { q: string; a: string };
@@ -32,16 +33,16 @@ export const PRODUCT_FAQ: FaqItem[] = [
     a: "Each question is written to the NBME Item-Writing Guide and reviewed and approved by a clinician before it goes live. The [editorial policy](/editorial-policy) has the full process.",
   },
   {
-    q: "Is it a subscription?",
-    a: "No. $48 once gets you everything, and it doesn't expire. The only monthly charge is the optional question-writing add-on at $4.99, which you can cancel whenever you like.",
+    q: "What’s included in the free trial?",
+    a: `Try ${TRIAL.questions} practice questions across both exams, including up to ${TRIAL.sessions} adaptive ARGO sessions. You get personalized study insights and can sign up without a credit card.`,
   },
   {
-    q: "What does the question-writing add-on do?",
-    a: "If you've worked through every question on something you keep missing, ARGO writes new ones aimed at exactly that. Each one is checked by an independent AI review before it reaches you, and it stays private to your account.",
+    q: "Is it a subscription?",
+    a: "$48 buys lifetime access to Step 1 and Step 2 CK. You pay once and your access lasts as long as Argonaut runs.",
   },
   {
     q: "Can I get a refund?",
-    a: `Yes. Email ${SUPPORT_EMAIL} within ${REFUND_DAYS} days of buying Full access, with fewer than ${REFUND_MAX_ANSWERED} questions answered, and we'll refund the full $48. The [refund policy](/refunds) has the details.`,
+    a: `Yes. Email ${SUPPORT_EMAIL} within ${REFUND_DAYS} days of buying Full access, with fewer than ${REFUND_MAX_ANSWERED} questions answered since purchase, and we'll refund the full $48. The [refund policy](/refunds) has the details.`,
   },
   {
     q: "How do I reach you?",

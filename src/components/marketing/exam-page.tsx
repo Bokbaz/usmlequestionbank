@@ -374,7 +374,7 @@ export async function ExamPage({ exam: key }: { exam: ExamKey }) {
           <div>
             <h3 className="eyebrow text-brand-strong">Free</h3>
             <ul className="mt-4 grid gap-2.5 text-[15.5px]">
-              {[`${s.free} ${exam.name} questions with full explanations, no account`, "The Daily Challenge, every day", "Free Library chapters", "Basic stats with a free account"].map((x) => (
+              {[`${s.free} ${exam.name} questions with full explanations, no account`, "The Daily Challenge, every day", "Free Library chapters", "50-question trial with ARGO sessions and full analytics"].map((x) => (
                 <li key={x} className="flex gap-2.5">
                   <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-strong" strokeWidth={3} />
                   {x}

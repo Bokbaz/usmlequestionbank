@@ -1,12 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getTaxonomy } from "@/lib/argo/data";
 import { planSession, type Candidate } from "@/lib/argo/planner";
 import type { ConceptRow } from "@/lib/argo/insights";
 import { effectivePlan, getProfile } from "@/lib/auth";
-import { planAllows } from "@/lib/plans";
+import { planAllows, TRIAL } from "@/lib/plans";
+import { argoBlockSize, getStudyTrial, trialArgoReady } from "@/lib/study-trial";
 
 export type CreateTestInput = {
   mode: "tutor" | "timed" | "untimed";
@@ -21,7 +23,10 @@ export type CreateTestInput = {
   name?: string | null;
 };
 
-export async function createTest(input: CreateTestInput): Promise<{ error?: string; id?: string }> {
+type TestCreation = { error?: string; id?: string; trialEnded?: boolean };
+
+export async function createTest(input: CreateTestInput): Promise<TestCreation> {
+  if (!Number.isFinite(input.count)) return { error: "Choose a block size between 1 and 40 questions." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_test", {
     p_mode: input.mode,
@@ -36,23 +41,54 @@ export async function createTest(input: CreateTestInput): Promise<{ error?: stri
     p_nuggets_only: Boolean(input.nuggetsOnly),
     p_seconds_per_question: input.secondsPerQuestion ?? 90,
   });
-  if (error) return { error: error.message.includes("No questions") ? "No questions match these filters. Widen the selection." : error.message };
+  if (error) return {
+    error: error.message.includes("No questions") ? "No questions match these filters. Widen the selection." : error.message,
+    trialEnded: error.code === "P0050",
+  };
   return { id: data as string };
 }
 
 export async function quickStart(formData: FormData) {
   const mode = (formData.get("mode") as CreateTestInput["mode"]) ?? "tutor";
   const count = Number(formData.get("count") ?? 10);
-  const res = await createTest({ mode, count, pool: ["unused"] });
-  if (res.error) {
-    const retry = await createTest({ mode, count, pool: ["all"] });
-    if (retry.id) redirect(`/test/${retry.id}`);
-    redirect(`/qbank?error=${encodeURIComponent(res.error)}`);
-  }
+  const profile = await getProfile();
+  const exam = profile?.target_exam ?? null;
+  const name = formData.get("diagnostic") === "true" ? "Diagnostic block" : null;
+  let res = await createTest({ mode, count, exam, name, pool: ["unused"] });
+  if (res.trialEnded) redirect("/study/upgrade");
+  if (!res.id) res = await createTest({ mode, count, exam, name, pool: ["all"] });
+  if (res.trialEnded) redirect("/study/upgrade");
+  if (!res.id) redirect(`/qbank?error=${encodeURIComponent(res.error ?? "Unable to start a block.")}`);
   redirect(`/test/${res.id}`);
 }
 
-export async function createTestFromIds(ids: string[], name: string, mode: "tutor" | "timed" = "tutor"): Promise<{ error?: string; id?: string }> {
+export async function startRelatedPractice(formData: FormData) {
+  const exam = formData.get("exam") === "step2ck" ? "step2ck" : "step1";
+  const slug = String(formData.get("system") ?? "");
+  const taxonomy = await getTaxonomy();
+  const system = taxonomy.systems.find((s) => s.slug === slug);
+  if (!system) redirect("/qbank");
+  const reference = String(formData.get("reference") ?? "");
+  let anchor: string | null = null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(reference)) {
+    const { data } = await createAdminClient().from("daily_challenges").select("question_id").eq("day", reference).maybeSingle();
+    anchor = data?.question_id ?? null;
+  } else if (exam === "step2ck" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(reference)) {
+    anchor = reference;
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_related_test", {
+    p_exam: exam,
+    p_system: system.id,
+    p_anchor: anchor,
+    p_prefer_harder: formData.get("harder") === "1",
+  });
+  if (error?.code === "P0050") redirect("/study/upgrade");
+  if (error) redirect(`/qbank?error=${encodeURIComponent(error.message)}`);
+  redirect(`/test/${data}`);
+}
+
+export async function createTestFromIds(ids: string[], name: string, mode: "tutor" | "timed" = "tutor"): Promise<TestCreation> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_test_from_ids", {
     p_ids: ids.slice(0, 40),
@@ -62,15 +98,19 @@ export async function createTestFromIds(ids: string[], name: string, mode: "tuto
     p_meta: {},
     p_seconds_per_question: 90,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: error.message, trialEnded: error.code === "P0050" };
   return { id: data as string };
 }
 
 export async function startArgoSession(formData: FormData) {
-  const size = Math.max(5, Math.min(40, Number(formData.get("size") ?? 20)));
-  const mode = (formData.get("mode") as "tutor" | "timed") ?? "tutor";
-  const profile = await getProfile();
-  if (!planAllows(effectivePlan(profile), "argo")) redirect("/pricing?from=argo");
+  const [profile, trial] = await Promise.all([getProfile(), getStudyTrial()]);
+  if (!profile) redirect("/login?next=/argo");
+  if (!trialArgoReady(trial) && !planAllows(effectivePlan(profile), "argo")) redirect("/study/upgrade");
+  const requested = Number(formData.get("size") ?? 20);
+  const size = trial
+    ? argoBlockSize(trial, TRIAL.blockSize)
+    : Math.max(5, Math.min(40, Number.isFinite(requested) ? Math.round(requested) : 20));
+  const mode = formData.get("mode") === "timed" ? "timed" : "tutor";
 
   const supabase = await createClient();
   const [candidates, concepts, ability, confusion, taxonomy] = await Promise.all([
@@ -87,7 +127,7 @@ export async function startArgoSession(formData: FormData) {
     taxonomy,
     confusionIds: ((confusion.data ?? []) as { question_id: string }[]).map((r) => r.question_id),
     size,
-    exam: profile?.target_exam ?? null,
+    exam: profile.target_exam,
   });
   if (!plan.items.length) redirect("/argo?error=bank");
 
@@ -96,15 +136,16 @@ export async function startArgoSession(formData: FormData) {
     p_kind: "argo",
     p_mode: mode,
     p_name: `ARGO session · ${plan.targets[0]?.name ?? "calibration"}`,
-    p_meta: { mix: plan.mix, targets: plan.targets.slice(0, 4).map((t) => t.name) },
+    p_meta: {
+      mix: plan.mix,
+      targets: plan.targets.slice(0, 4).map((t) => t.name),
+      session_plan: { items: plan.items, targets: plan.targets, mix: plan.mix, shortfall: plan.shortfall },
+      baseline: { theta: ability.data?.theta ?? 0, targets: plan.targets.map((t) => ({ name: t.name, mastery: t.mastery })) },
+    },
     p_seconds_per_question: 90,
   });
+  if (error?.code === "P0050" || error?.code === "P0053") redirect("/study/upgrade");
   if (error) redirect(`/argo?error=${encodeURIComponent(error.message)}`);
-  await supabase.rpc("argo_record_session", {
-    p_test: testId,
-    p_plan: { items: plan.items, targets: plan.targets, mix: plan.mix, shortfall: plan.shortfall },
-    p_baseline: { theta: ability.data?.theta ?? 0, targets: plan.targets.map((t) => ({ name: t.name, mastery: t.mastery })) },
-  });
   redirect(`/test/${testId}`);
 }
 
@@ -132,7 +173,8 @@ export async function drillConcept(formData: FormData) {
     p_seconds_per_question: 90,
   };
   let res = await supabase.rpc("create_test", { ...base, p_pool: ["unused", "incorrect"] });
-  if (res.error) res = await supabase.rpc("create_test", { ...base, p_pool: ["all"] });
+  if (res.error?.code !== "P0050" && res.error) res = await supabase.rpc("create_test", { ...base, p_pool: ["all"] });
+  if (res.error?.code === "P0050") redirect("/study/upgrade");
   if (res.error) redirect(`/argo?error=${encodeURIComponent("No questions available for that concept yet.")}`);
   redirect(`/test/${res.data}`);
 }
@@ -158,6 +200,7 @@ export async function retestTopics(formData: FormData) {
     p_nuggets_only: false,
     p_seconds_per_question: 90,
   });
+  if (error?.code === "P0050") redirect("/study/upgrade");
   if (error) redirect(`/argo?error=${encodeURIComponent(error.message)}`);
   redirect(`/test/${data}`);
 }

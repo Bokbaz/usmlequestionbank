@@ -4,6 +4,7 @@ import { Faq, type FaqItem } from "@/components/marketing/faq";
 import { JsonLd } from "@/components/seo/json-ld";
 import { DATA_POINTS } from "@/lib/argo/data-points";
 import { ERROR_META } from "@/lib/argo/model";
+import { TRIAL } from "@/lib/plans";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbs, faqPage, webPage } from "@/lib/seo/schema";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ import { cn } from "@/lib/utils";
 const PATH = "/features/argo";
 const TITLE = "ARGO: Targeted USMLE Question Practice";
 const DESCRIPTION =
-  "See which signals ARGO uses, how it chooses review topics and what its feedback means. Explore an example session and the optional question-writing add-on.";
+  "See which signals ARGO uses, how it chooses review topics and what its feedback means. Try adaptive practice and personalized study insights with a free account.";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: PATH, ownImage: true });
 
@@ -43,7 +44,7 @@ const TONE: Record<(typeof MIX)[number]["key"], string> = {
 const FAQ: FaqItem[] = [
   {
     q: "Is ARGO included in the $48?",
-    a: "Yes. ARGO sessions and the full analytics come with Full access, paid once. Only the optional question-writing add-on costs extra, at $4.99 a month.",
+    a: `Yes. Lifetime access includes unlimited adaptive sessions and full analytics. You can try up to ${TRIAL.sessions} adaptive sessions and full analytics in the ${TRIAL.questions}-question free trial.`,
   },
   {
     q: "Do I have to use ARGO?",

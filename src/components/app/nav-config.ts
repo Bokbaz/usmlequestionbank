@@ -21,7 +21,7 @@ export const NAV_GROUPS = [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
       { href: "/qbank", label: "Create test", icon: PlusSquare },
       { href: "/tests", label: "Previous tests", icon: ClipboardList },
-      { href: "/argo", label: "ARGO", icon: Brain, pro: true },
+      { href: "/argo", label: "ARGO", icon: Brain },
       { href: "/library", label: "Library", icon: BookOpen },
     ],
   },

@@ -155,9 +155,11 @@ export function Explanation({
             </Link>
           </Button>
         )}
-        <Button variant="secondary" size="sm" onClick={addFlashcard} loading={saving} disabled={saved}>
-          {saved ? <Check className="size-4" strokeWidth={3} /> : <Layers3 className="size-4" />} {saved ? "In your flashcards" : "Add to flashcards"}
-        </Button>
+        {item.question_id && (
+          <Button variant="secondary" size="sm" onClick={addFlashcard} loading={saving} disabled={saved}>
+            {saved ? <Check className="size-4" strokeWidth={3} /> : <Layers3 className="size-4" />} {saved ? "In your flashcards" : "Add to flashcards"}
+          </Button>
+        )}
         <span className="ml-auto text-[12.5px] text-faint">
           {item.code} · {item.system}
           {item.discipline ? ` · ${item.discipline}` : ""}

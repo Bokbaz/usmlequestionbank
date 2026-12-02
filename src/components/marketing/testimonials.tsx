@@ -58,7 +58,7 @@ export function Testimonials() {
         header={
           <>
             <p className="eyebrow text-brand-strong">Passed with Argonaut</p>
-            <h2 className="display mt-4 text-[clamp(30px,3.6vw,52px)] font-bold">They passed. You&apos;re next.</h2>
+            <h2 className="display mt-4 text-[clamp(30px,3.6vw,52px)] font-bold">What students say</h2>
           </>
         }
       >
