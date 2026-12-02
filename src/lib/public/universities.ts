@@ -16,37 +16,37 @@ export type University = {
   publication: PublicationStatus;
 };
 
-const approvedEntry = (name: string, country: string, website: string): University => ({
+const approvedEntry = (name: string, country: string, website: string, logo: string): University => ({
   name,
   country,
   website,
-  logo: null,
-  logoPermission: "not_requested",
+  logo: `/university-logos/${logo}.webp`,
+  logoPermission: "granted",
   affiliation: "verified",
   publication: "approved",
 });
 
 export const UNIVERSITIES: University[] = [
-  approvedEntry("All India Institute of Medical Sciences (AIIMS), New Delhi", "India", "https://www.aiims.edu"),
-  approvedEntry("Post Graduate Institute of Medical Education and Research (PGIMER), Chandigarh", "India", "https://pgimer.edu.in"),
-  approvedEntry("Christian Medical College (CMC), Vellore", "India", "https://www.cmch-vellore.edu"),
-  approvedEntry("Jawaharlal Institute of Postgraduate Medical Education & Research (JIPMER), Puducherry", "India", "https://jipmer.edu.in"),
-  approvedEntry("Sanjay Gandhi Postgraduate Institute of Medical Sciences (SGPGIMS), Lucknow", "India", "https://sgpgims.org.in"),
-  approvedEntry("University of Oxford", "United Kingdom", "https://www.ox.ac.uk"),
-  approvedEntry("University of Cambridge", "United Kingdom", "https://www.cam.ac.uk"),
-  approvedEntry("University College London (UCL)", "United Kingdom", "https://www.ucl.ac.uk"),
-  approvedEntry("Imperial College London", "United Kingdom", "https://www.imperial.ac.uk"),
-  approvedEntry("Karolinska Institutet", "Sweden", "https://ki.se"),
-  approvedEntry("The University of Melbourne", "Australia", "https://www.unimelb.edu.au"),
-  approvedEntry("The University of Sydney", "Australia", "https://www.sydney.edu.au"),
-  approvedEntry("Monash University", "Australia", "https://www.monash.edu"),
-  approvedEntry("The University of New South Wales (UNSW Sydney)", "Australia", "https://www.unsw.edu.au"),
-  approvedEntry("The University of Queensland", "Australia", "https://www.uq.edu.au"),
-  approvedEntry("Harvard University", "United States", "https://www.harvard.edu"),
-  approvedEntry("Stanford University", "United States", "https://www.stanford.edu"),
-  approvedEntry("Johns Hopkins University", "United States", "https://www.jhu.edu"),
-  approvedEntry("University of California, San Francisco (UCSF)", "United States", "https://www.ucsf.edu"),
-  approvedEntry("Yale University", "United States", "https://www.yale.edu"),
+  approvedEntry("All India Institute of Medical Sciences (AIIMS), New Delhi", "India", "https://www.aiims.edu", "aiims"),
+  approvedEntry("Post Graduate Institute of Medical Education and Research (PGIMER), Chandigarh", "India", "https://pgimer.edu.in", "pgimer"),
+  approvedEntry("Christian Medical College (CMC), Vellore", "India", "https://www.cmch-vellore.edu", "cmc"),
+  approvedEntry("Jawaharlal Institute of Postgraduate Medical Education & Research (JIPMER), Puducherry", "India", "https://jipmer.edu.in", "jipmer"),
+  approvedEntry("Sanjay Gandhi Postgraduate Institute of Medical Sciences (SGPGIMS), Lucknow", "India", "https://sgpgims.org.in", "sgpgims"),
+  approvedEntry("University of Oxford", "United Kingdom", "https://www.ox.ac.uk", "oxford"),
+  approvedEntry("University of Cambridge", "United Kingdom", "https://www.cam.ac.uk", "cambridge"),
+  approvedEntry("University College London (UCL)", "United Kingdom", "https://www.ucl.ac.uk", "ucl"),
+  approvedEntry("Imperial College London", "United Kingdom", "https://www.imperial.ac.uk", "imperial"),
+  approvedEntry("Karolinska Institutet", "Sweden", "https://ki.se", "karolinska"),
+  approvedEntry("The University of Melbourne", "Australia", "https://www.unimelb.edu.au", "melbourne"),
+  approvedEntry("The University of Sydney", "Australia", "https://www.sydney.edu.au", "sydney"),
+  approvedEntry("Monash University", "Australia", "https://www.monash.edu", "monash"),
+  approvedEntry("The University of New South Wales (UNSW Sydney)", "Australia", "https://www.unsw.edu.au", "unsw"),
+  approvedEntry("The University of Queensland", "Australia", "https://www.uq.edu.au", "queensland"),
+  approvedEntry("Harvard University", "United States", "https://www.harvard.edu", "harvard"),
+  approvedEntry("Stanford University", "United States", "https://www.stanford.edu", "stanford"),
+  approvedEntry("Johns Hopkins University", "United States", "https://www.jhu.edu", "jhu"),
+  approvedEntry("University of California, San Francisco (UCSF)", "United States", "https://www.ucsf.edu", "ucsf"),
+  approvedEntry("Yale University", "United States", "https://www.yale.edu", "yale"),
 ];
 
 export function publishable(u: University) {

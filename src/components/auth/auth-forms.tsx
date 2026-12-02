@@ -281,18 +281,19 @@ export function SignupForm({ nextPath, checkout = false }: { nextPath?: string; 
   if (checkEmail) return <CheckInbox email={email} next={next} onRestart={() => setCheckEmail(false)} />;
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5" noValidate>
+    <form onSubmit={onSubmit} className={checkout ? "grid gap-5" : "grid gap-2.5"} noValidate>
       <div>
-        <Heading className="heading text-[30px] font-bold leading-tight">{checkout ? "Save your access to an account" : "Create your free account"}</Heading>
-        <p className="mt-1.5 text-[15px] text-muted">{checkout ? "Continue with Google or your email, then pay securely here." : "Start practising for USMLE Step 1 and Step 2 CK with a question bank that adapts to you."}</p>
-        {!checkout && <p className="mt-2 text-[13.5px] font-medium text-muted">No credit card required. $48 for lifetime access when you&apos;re ready.</p>}
+        <Heading className={checkout ? "heading text-[30px] font-bold leading-tight" : "heading text-[25px] font-bold leading-tight sm:text-[30px]"}>
+          {checkout ? "Save your access to an account" : "Create your free account"}
+        </Heading>
+        {checkout && <p className="mt-1.5 text-[15px] text-muted">Continue with Google or your email, then pay securely here.</p>}
         {!checkout && pendingPractice && (
           <p className="mt-3 rounded-[8px] bg-brand-soft px-3 py-2 text-[13.5px] font-medium text-brand-strong">Your free practice test results will be saved to this account.</p>
         )}
       </div>
       <GoogleButton next={next} onError={setError} />
       <OrDivider />
-      {!checkout && <Field label="Name" htmlFor="name" hint="Shown on leaderboards. You can change it later.">
+      {!checkout && <Field label="Name" htmlFor="name" hint="Shown on leaderboards. Editable later.">
         <Input id="name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
       </Field>}
       <Field label="Email" htmlFor="email">

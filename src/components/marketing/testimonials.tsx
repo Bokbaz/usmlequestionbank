@@ -1,33 +1,11 @@
-import Image from "next/image";
 import { Star } from "lucide-react";
 import { Marquee, MarqueeGroup } from "@/components/marketing/marquee";
-import { VERIFIED_PHOTOS, VERIFIED_REVIEWS, type PassPhoto, type Review } from "@/lib/public/testimonials";
+import { PhotoCard } from "@/components/marketing/pass-photo-card";
+import { VERIFIED_PHOTOS, VERIFIED_REVIEWS, type Review } from "@/lib/public/testimonials";
 import { cn } from "@/lib/utils";
 
 const fmtDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-
-// Photos are display only: no link, no zoom, and a shield over the image so right-click,
-// drag and long-press hit the card instead of the file.
-function PhotoCard({ photo }: { photo: PassPhoto }) {
-  return (
-    <figure className="relative aspect-[3/4] w-[210px] shrink-0 select-none overflow-hidden rounded-md bg-sunken md:w-[250px]">
-      <Image
-        src={photo.image}
-        alt={`${photo.name} from ${photo.country} holding a USMLE pass report`}
-        sizes="(min-width: 768px) 250px, 210px"
-        placeholder="blur"
-        draggable={false}
-        className="pointer-events-none size-full object-cover"
-      />
-      <div aria-hidden className="absolute inset-0 bg-linear-to-t from-ink/85 via-ink/10 via-45% to-transparent [-webkit-touch-callout:none]" />
-      <figcaption className="absolute inset-x-0 bottom-0 p-4 text-on-ink">
-        <p className="text-[17px] font-bold leading-tight">{photo.name}</p>
-        <p className="eyebrow mt-1.5 text-signal">{photo.country}</p>
-      </figcaption>
-    </figure>
-  );
-}
 
 function ReviewCard({ review }: { review: Review }) {
   return (
