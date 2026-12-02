@@ -9,7 +9,7 @@ export function SignupCarousel() {
   return (
     <MarqueeGroup
       tone="brand"
-      header={<h2 className="heading pb-1 text-xl font-bold sm:text-2xl">Where Argonaut students study</h2>}
+      header={<h2 className="heading pb-1 text-xl font-bold sm:text-2xl">Trusted by thousands of students from top universities</h2>}
     >
       <Marquee
         label="Universities"
