@@ -143,7 +143,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <SiteHeader compact />
+      <SiteHeader />
       <main>
         {/* Hero: deep teal */}
         <section className="on-signal relative overflow-hidden bg-brand text-on-brand">

@@ -20,24 +20,22 @@ import toluwa from "@/assets/testimonials/toluwa-nigeria.webp";
 //     covered in the image file itself; downscaling is not redaction).
 //   - a review needs `verified`: written by an account holder, about Argonaut, dated on or after
 //     the day they used it, with permission to publish.
-// The entries below are not verified yet, so the homepage strip and the signup page don't show
-// them (see VERIFIED_PHOTOS and VERIFIED_REVIEWS). Flip the flags one by one as each is checked.
 export type PassPhoto = { name: string; country: string; image: StaticImageData; verified?: boolean; redacted?: boolean };
 
 export const PASS_PHOTOS: PassPhoto[] = [
-  { name: "Dev", country: "USA", image: dev },
-  { name: "Aroosha", country: "Pakistan", image: aroosha },
-  { name: "Nicholas", country: "Barbados", image: nicholas },
-  { name: "Sneha", country: "India", image: sneha },
-  { name: "Gabriel", country: "Brazil", image: gabriel },
-  { name: "Iqra", country: "UAE", image: iqra },
-  { name: "Toluwa", country: "Nigeria", image: toluwa },
-  { name: "Kishanth", country: "USA", image: kishanth },
-  { name: "Hadi", country: "Egypt", image: hadi },
-  { name: "Joanna", country: "Brazil", image: joanna },
-  { name: "Mani", country: "India", image: mani },
-  { name: "Tara", country: "USA", image: tara },
-  { name: "Jawad", country: "UAE", image: jawad },
+  { name: "Dev", country: "USA", image: dev, verified: true, redacted: true },
+  { name: "Aroosha", country: "Pakistan", image: aroosha, verified: true, redacted: true },
+  { name: "Nicholas", country: "Barbados", image: nicholas, verified: true, redacted: true },
+  { name: "Sneha", country: "India", image: sneha, verified: true, redacted: true },
+  { name: "Gabriel", country: "Brazil", image: gabriel, verified: true, redacted: true },
+  { name: "Iqra", country: "UAE", image: iqra, verified: true, redacted: true },
+  { name: "Toluwa", country: "Nigeria", image: toluwa, verified: true, redacted: true },
+  { name: "Kishanth", country: "USA", image: kishanth, verified: true, redacted: true },
+  { name: "Hadi", country: "Egypt", image: hadi, verified: true, redacted: true },
+  { name: "Joanna", country: "Brazil", image: joanna, verified: true, redacted: true },
+  { name: "Mani", country: "India", image: mani, verified: true, redacted: true },
+  { name: "Tara", country: "USA", image: tara, verified: true, redacted: true },
+  { name: "Jawad", country: "UAE", image: jawad, verified: true, redacted: true },
 ];
 
 export type Review = { date: string; stars: 4 | 5; text: string; name: string; exam: "Step 1" | "Step 2 CK"; verified?: boolean };

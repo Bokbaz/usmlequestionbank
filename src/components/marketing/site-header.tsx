@@ -9,13 +9,12 @@ import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
-// Plain links so crawlers see every public entry point: both banks, free practice, the Library,
-// guides, ARGO and pricing (the six pillars, with comparisons inside Guides).
 const NAV = [
   { href: "/usmle-step-1-question-bank", label: "Step 1" },
   { href: "/usmle-step-2-ck-question-bank", label: "Step 2 CK" },
   { href: "/free-usmle-practice-test", label: "Free test" },
   { href: "/free-usmle-practice-questions", label: "Free questions" },
+  { href: "/daily", label: "Daily" },
   { href: "/library", label: "Library" },
   { href: "/guides", label: "Guides" },
   { href: "/features/argo", label: "ARGO" },
@@ -23,7 +22,7 @@ const NAV = [
 ];
 
 // Transparent over the teal hero, solid once the page scrolls.
-export function SiteHeader({ overHero = true, compact = false }: { overHero?: boolean; compact?: boolean }) {
+export function SiteHeader({ overHero = true }: { overHero?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
 
@@ -46,17 +45,17 @@ export function SiteHeader({ overHero = true, compact = false }: { overHero?: bo
         signal ? "on-signal border-b border-transparent bg-transparent" : "border-b border-border bg-surface",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-6 px-5 md:px-8 xl:gap-8">
+      <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-2 px-5 md:px-8 lg:px-4 xl:gap-8 xl:px-8">
         <Link href="/" aria-label="Argonaut USMLE home" className="shrink-0">
           <Logo tone={signal ? "signal" : "default"} />
         </Link>
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
-          {(compact ? NAV.filter((item) => item.href === "/pricing") : NAV).map((n) => (
+          {NAV.map((n) => (
             <Link
               key={n.href}
               href={n.href}
               className={cn(
-                "rounded-[4px] px-2.5 py-2 text-[14px] font-bold transition-colors duration-150 xl:px-3",
+                "whitespace-nowrap rounded-[4px] px-1.5 py-2 text-[14px] font-bold transition-colors duration-150 xl:px-3",
                 signal ? "text-on-brand hover:bg-on-brand/10" : "text-muted hover:text-text",
               )}
             >
@@ -74,11 +73,9 @@ export function SiteHeader({ overHero = true, compact = false }: { overHero?: bo
               <Button asChild variant="ghost" size="md" className={signal ? "text-on-brand hover:bg-on-brand/10 hover:text-on-brand" : ""}>
                 <Link href="/login">Log in</Link>
               </Button>
-              {!compact && (
-                <Button asChild variant={signal ? "carbon" : "primary"} size="md">
-                  <Link href="/signup">Start free</Link>
-                </Button>
-              )}
+              <Button asChild variant={signal ? "carbon" : "primary"} size="md">
+                <Link href="/signup">Start free</Link>
+              </Button>
             </>
           )}
         </div>
@@ -102,7 +99,7 @@ function MobileMenu({ signal, signedIn }: { signal: boolean; signedIn: boolean }
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-ink/40" />
-        <Dialog.Content className="fixed inset-x-0 top-0 z-50 border-b border-border bg-surface px-5 pb-6 pt-4 shadow-[var(--shadow-float)]">
+        <Dialog.Content className="fixed inset-x-0 top-0 z-50 max-h-dvh overflow-y-auto border-b border-border bg-surface px-5 pb-6 pt-4 shadow-[var(--shadow-float)]">
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
           <div className="flex items-center justify-between">
             <Logo />

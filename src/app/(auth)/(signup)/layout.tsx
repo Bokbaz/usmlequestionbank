@@ -6,8 +6,7 @@ import { DR_JAN, reviewLine } from "@/lib/public/authors";
 import { PUBLISHABLE_UNIVERSITIES } from "@/lib/public/universities";
 
 // Signup: the form first (45% on desktop, top on mobile), then why students sign up (55%).
-// The right side shows product previews and checkable facts. Student pass stories and university
-// names appear only once verified (lib/public/testimonials.ts, lib/public/universities.ts).
+// The right side shows product previews, product facts, and verified student affiliations.
 
 const FACTS = [
   { icon: CreditCard, text: "No credit card to start. Free practice questions and a free practice test." },
@@ -63,18 +62,19 @@ export default function SignupLayout({ children }: { children: React.ReactNode }
           {PUBLISHABLE_UNIVERSITIES.length > 0 && (
             <section aria-labelledby="universities">
               <h2 id="universities" className="text-[15px] font-bold">
-                Trusted by students from top universities
+                Where Argonaut students study
               </h2>
               <ul className="mt-4 grid grid-cols-2 items-center gap-x-8 gap-y-5 sm:grid-cols-3">
                 {PUBLISHABLE_UNIVERSITIES.map((u) => (
                   <li key={u.name} className="flex flex-col items-start gap-2">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={u.logo!} alt="" className="h-9 w-auto max-w-[140px] object-contain" loading="lazy" />
+                    {u.logoPermission === "granted" && u.logo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={u.logo} alt="" className="h-9 w-auto max-w-[140px] object-contain" loading="lazy" />
+                    )}
                     <span className="text-[12.5px] leading-snug text-on-brand-muted">{u.name}</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-[12px] text-on-brand-muted">Universities named with permission. Not an endorsement or partnership.</p>
             </section>
           )}
         </div>
