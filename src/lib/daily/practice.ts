@@ -7,3 +7,9 @@ export function dailyPracticePath({ exam, system, reference, harder = false }: {
   if (harder) params.set("harder", "1");
   return `/study/daily-practice?${params}`;
 }
+
+export function welcomeDestination(requested: unknown) {
+  return typeof requested === "string" && requested.startsWith("/study/daily-practice?")
+    ? requested
+    : "/dashboard";
+}

@@ -1,29 +1,12 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
 import { ArrowRight } from "lucide-react";
-import { updateProfile } from "@/app/actions/profile";
-import { Button } from "@/components/ui/button";
+import { SubmitButton } from "@/components/ui/submit-button";
+import { completeWelcome } from "./actions";
 
-export function WelcomeForm({ next }: { next: string }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
-  const [error, setError] = useState<string>();
-
+export function WelcomeForm({ next, error }: { next: string; error?: string }) {
   return (
-    <form onSubmit={(event) => {
-      event.preventDefault();
-      const exam = new FormData(event.currentTarget).get("exam");
-      if (exam !== "step1" && exam !== "step2ck") return;
-      setError(undefined);
-      start(async () => {
-        const result = await updateProfile({ target_exam: exam, onboarded: true });
-        if (result.error) setError(result.error);
-        else router.replace(next);
-      });
-    }}>
-      <fieldset disabled={pending}>
+    <form action={completeWelcome}>
+      <input type="hidden" name="next" value={next} />
+      <fieldset>
         <legend className="mb-3 text-[15px] font-semibold">Your exam</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {([["step1", "Step 1", "Foundational sciences"], ["step2ck", "Step 2 CK", "Clinical knowledge"]] as const).map(([exam, name, description]) => (
@@ -38,9 +21,9 @@ export function WelcomeForm({ next }: { next: string }) {
         </div>
       </fieldset>
       {error && <p role="alert" className="mt-4 text-sm text-incorrect">{error}</p>}
-      <Button type="submit" size="lg" loading={pending} className="mt-6">
+      <SubmitButton size="lg" className="mt-6">
         Continue <ArrowRight className="size-4" aria-hidden />
-      </Button>
+      </SubmitButton>
     </form>
   );
 }
