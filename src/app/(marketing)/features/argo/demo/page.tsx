@@ -4,11 +4,16 @@ import { Info } from "lucide-react";
 import { ArgoDemo } from "@/components/marketing/argo-demo";
 import { Container, ContentPage, CtaBand, PageHero, Section } from "@/components/marketing/content";
 import { Faq, type FaqItem } from "@/components/marketing/faq";
+import { ReviewedBy } from "@/components/marketing/reviewed-by";
 import { JsonLd } from "@/components/seo/json-ld";
+import { LAUNCH_REVIEW } from "@/lib/public/authors";
 import { TRIAL } from "@/lib/plans";
 import { PRACTICE_PATH } from "@/lib/public/practice";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbs, faqPage, webPage } from "@/lib/seo/schema";
+import { breadcrumbs, drJanPerson, faqPage, webPage } from "@/lib/seo/schema";
+
+// Reviewed by Dr Jan on 2 December 2026.
+const REVIEW = LAUNCH_REVIEW;
 
 // The interactive ARGO demo: a made-up student run through ARGO's real model and planner.
 // /features/argo explains what ARGO is; this page lets visitors watch it work.
@@ -57,6 +62,7 @@ export default function ArgoDemoPage() {
             confusion drills and the next 20-question session it would build.
           </p>
         }
+        note={<ReviewedBy review={REVIEW} />}
       >
         <p className="mt-8 flex gap-2.5 rounded-[10px] border border-gold/40 bg-gold-soft px-4 py-3 text-[14.5px] leading-relaxed">
           <Info className="mt-0.5 size-4 shrink-0 text-gold-ink" aria-hidden />
@@ -108,7 +114,7 @@ export default function ArgoDemoPage() {
         secondary={{ href: PRACTICE_PATH, label: "Free practice test" }}
       />
 
-      <JsonLd graph={[breadcrumbs(crumbs), webPage({ path: PATH, name: `${TITLE} | Argonaut USMLE`, description: DESCRIPTION, crumbs }), faqPage(PATH, FAQ)]} />
+      <JsonLd graph={[breadcrumbs(crumbs), webPage({ path: PATH, name: `${TITLE} | Argonaut USMLE`, description: DESCRIPTION, crumbs, review: REVIEW }), faqPage(PATH, FAQ), drJanPerson()]} />
     </ContentPage>
   );
 }

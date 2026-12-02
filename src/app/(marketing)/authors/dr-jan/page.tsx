@@ -26,6 +26,20 @@ export default async function DrJanPage() {
   const reviewed = catalog.filter((c) => c.review);
   const reviewedFree = reviewed.filter((c) => c.free);
   const guides = GUIDES.filter((g) => g.review);
+  // Site pages (not guides or chapters) Dr Jan read on 2 December 2026. Add a page here only once
+  // Dr Jan has read it, at the same time as its review line.
+  const pages = [
+    { href: "/free-usmle-practice-test", title: "Free USMLE practice test" },
+    { href: "/free-usmle-step-1-practice-test", title: "Free USMLE Step 1 practice test" },
+    { href: "/free-usmle-step-2-ck-practice-test", title: "Free USMLE Step 2 CK practice test" },
+    { href: "/features", title: "Argonaut USMLE features" },
+    { href: "/features/argo/demo", title: "ARGO interactive demo" },
+    { href: "/features/performance-analytics", title: "Performance analytics" },
+    { href: "/features/spaced-repetition", title: "Spaced repetition" },
+    { href: "/features/exam-simulator", title: "Exam simulator" },
+    { href: "/features/flashcards", title: "Flashcards" },
+    { href: "/features/medical-library", title: "Medical library" },
+  ];
   const r = DR_JAN.registration;
   const crumbs = [
     { name: "Home", path: "/" },
@@ -86,10 +100,11 @@ export default async function DrJanPage() {
         </Prose>
       </Section>
 
-      <Section eyebrow="Reviewed content" title={`${reviewed.length.toLocaleString("en-US")} Library chapters and ${guides.length} guides`} intro={<p>Reviewed {fmtLongDate(LAUNCH_REVIEW.on)}. Free chapters are listed here; the rest are part of Full access.</p>}>
+      <Section eyebrow="Reviewed content" title={`${reviewed.length.toLocaleString("en-US")} Library chapters, ${guides.length} guides and ${pages.length} site pages`} intro={<p>Reviewed {fmtLongDate(LAUNCH_REVIEW.on)}. Free chapters are listed here; the rest are part of Full access.</p>}>
         <LinkRows
           items={[
             ...guides.map((g) => ({ href: g.path, title: g.h1, body: `Guide · reviewed ${fmtLongDate(g.review!.on)}` })),
+            ...pages.map((x) => ({ href: x.href, title: x.title, body: `Site page · reviewed ${fmtLongDate(LAUNCH_REVIEW.on)}` })),
             ...reviewedFree.slice(0, 40).map((c) => ({ href: `/library/${c.slug}`, title: c.title, body: `Library · ${c.system.short} · reviewed ${fmtLongDate(c.review!.on)}` })),
           ]}
         />

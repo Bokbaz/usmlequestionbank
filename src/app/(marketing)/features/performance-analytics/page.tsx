@@ -1,4 +1,5 @@
 import { FeaturePage, featureMetadata, type Feature } from "@/components/marketing/feature-page";
+import { LAUNCH_REVIEW } from "@/lib/public/authors";
 import { ERROR_META } from "@/lib/argo/model";
 import { calibration, DEMO_TOPICS, errorTally, readiness, sampleStudent } from "@/lib/argo/simulate";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,8 @@ const F: Feature = {
     { href: "/features/argo/demo", title: "ARGO interactive demo", body: "Answer as a sample student and watch the analytics change" },
     { href: "/features/argo", title: "How ARGO works", body: "The 16 data points behind the analytics" },
   ],
+  // Reviewed by Dr Jan on 2 December 2026.
+  review: LAUNCH_REVIEW,
   faq: [
     { q: "Is performance analytics free?", a: "Yes, in the free trial: full personalized analytics on your trial questions. Full access keeps it going across the whole bank." },
     { q: "Does it predict my USMLE score?", a: "No. It shows accuracy, pace and trends. The NBME's self-assessments are the closest thing to a score estimate." },

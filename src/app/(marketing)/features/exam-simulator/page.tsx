@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FactSheet } from "@/components/marketing/content";
 import { FeaturePage, featureMetadata, type Feature } from "@/components/marketing/feature-page";
+import { LAUNCH_REVIEW } from "@/lib/public/authors";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_BLOCK, TIMED_SECONDS_PER_QUESTION } from "@/lib/exams";
 import { practiceHref } from "@/lib/public/practice";
@@ -41,6 +42,8 @@ const F: Feature = {
     { href: practiceHref({ exam: "step2ck", count: 20, mode: "timed" }), title: "Free timed Step 2 CK block", body: "20 questions, 30 minutes, no account" },
     { href: "/features/performance-analytics", title: "Performance analytics", body: "What happens to your answers after the block" },
   ],
+  // Reviewed by Dr Jan on 2 December 2026.
+  review: LAUNCH_REVIEW,
   faq: [
     { q: "How long is a timed block?", a: `${TIMED_SECONDS_PER_QUESTION} seconds per question by default, so a ${DEFAULT_BLOCK}-question block takes ${(DEFAULT_BLOCK * TIMED_SECONDS_PER_QUESTION) / 60} minutes and a 40-question block takes an hour.` },
     { q: "Can I try it without paying?", a: "Yes. The free practice test runs timed blocks with no account, and a free account gives you the full simulator on the trial questions." },

@@ -1,7 +1,12 @@
 import { ContentPage, CtaBand, LinkRows, PageHero, Section } from "@/components/marketing/content";
+import { ReviewedBy } from "@/components/marketing/reviewed-by";
 import { JsonLd } from "@/components/seo/json-ld";
+import { LAUNCH_REVIEW } from "@/lib/public/authors";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbs, itemList, webPage } from "@/lib/seo/schema";
+import { breadcrumbs, drJanPerson, itemList, webPage } from "@/lib/seo/schema";
+
+// Reviewed by Dr Jan on 2 December 2026.
+const REVIEW = LAUNCH_REVIEW;
 
 const PATH = "/features";
 const TITLE = "Argonaut USMLE Features";
@@ -32,6 +37,7 @@ export default function FeaturesPage() {
         eyebrow="Features"
         title="Everything in Argonaut, one page at a time"
         lead={<p>Each page shows the feature working, how it works, and what it doesn&apos;t do. Everything below is included in full access for a single $48 payment.</p>}
+        note={<ReviewedBy review={REVIEW} />}
       />
       <Section eyebrow="Features" title="Study tools">
         <LinkRows items={FEATURES} />
@@ -51,7 +57,7 @@ export default function FeaturesPage() {
         primary={{ href: "/signup", label: "Create a free account" }}
         secondary={{ href: "/free-usmle-practice-test", label: "Free practice test" }}
       />
-      <JsonLd graph={[breadcrumbs(crumbs), webPage({ path: PATH, name: `${TITLE} | Argonaut USMLE`, description: DESCRIPTION, crumbs }), itemList(PATH, "Argonaut USMLE features", FEATURES.map((f) => ({ name: f.title, path: f.href })))]} />
+      <JsonLd graph={[breadcrumbs(crumbs), webPage({ path: PATH, name: `${TITLE} | Argonaut USMLE`, description: DESCRIPTION, crumbs, review: REVIEW }), drJanPerson(), itemList(PATH, "Argonaut USMLE features", FEATURES.map((f) => ({ name: f.title, path: f.href })))]} />
     </ContentPage>
   );
 }

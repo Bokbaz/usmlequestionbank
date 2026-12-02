@@ -1,5 +1,6 @@
 import { MemoryCurveDemo } from "@/components/marketing/feature-demos";
 import { FeaturePage, featureMetadata, type Feature } from "@/components/marketing/feature-page";
+import { LAUNCH_REVIEW } from "@/lib/public/authors";
 
 const F: Feature = {
   path: "/features/spaced-repetition",
@@ -36,6 +37,8 @@ const F: Feature = {
     { href: "/features/flashcards", title: "Flashcards", body: "Cards from your own questions on a review schedule" },
     { href: "/free-usmle-practice-test", title: "Free practice test", body: "Start answering, no account needed" },
   ],
+  // Reviewed by Dr Jan on 2 December 2026.
+  review: LAUNCH_REVIEW,
   faq: [
     { q: "Is this the same as Anki?", a: "Anki schedules cards you write. Argonaut tracks topics from the questions you answer, brings missed questions back after a gap and targets fading topics with new questions, so you practice recall in exam format. Flashcards in Argonaut use a separate Anki-style schedule." },
     { q: "Do I have to set anything up?", a: "No. Every answer updates the topic's memory estimate, and ARGO plans the retests." },

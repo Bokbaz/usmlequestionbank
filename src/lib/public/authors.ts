@@ -1,7 +1,8 @@
 // Named people behind Argonaut's public content. Only facts the person has confirmed go here:
 // no invented specialties, employers or experience. Dr Jan confirmed the name, GMC number and
 // qualification on 2 December 2026 and that they had medically reviewed every Library chapter and
-// guide published on that date.
+// guide published on that date, including the free practice test, feature and ARGO demo pages
+// released that day.
 
 export type Author = {
   slug: string;

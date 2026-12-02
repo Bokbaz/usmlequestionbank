@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FeaturePage, featureMetadata, type Feature } from "@/components/marketing/feature-page";
-import { DR_JAN } from "@/lib/public/authors";
+import { DR_JAN, LAUNCH_REVIEW } from "@/lib/public/authors";
 import { getLibraryCatalog } from "@/lib/public/content";
 
 export const revalidate = 3600;
@@ -38,6 +38,8 @@ const F: Feature = {
     { href: DR_JAN.path, title: "Medical review", body: `Who reviews the Library and what review means` },
     { href: "/editorial-policy", title: "Editorial policy", body: "How chapters are written, reviewed and corrected" },
   ],
+  // Reviewed by Dr Jan on 2 December 2026.
+  review: LAUNCH_REVIEW,
   faq: [
     { q: "Is the Library free?", a: "Some chapters are free to read without an account. Full access unlocks every chapter." },
     { q: "Who writes the chapters?", a: "The Argonaut editorial team writes each chapter from the educational objectives of the questions on its topic. A doctor then reviews it before it carries the medical review line." },

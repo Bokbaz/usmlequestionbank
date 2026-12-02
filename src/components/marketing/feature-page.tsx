@@ -2,10 +2,12 @@ import Link from "next/link";
 import { Check, Info } from "lucide-react";
 import { Actions, Container, ContentPage, CtaBand, LinkRows, PageHero, Section } from "@/components/marketing/content";
 import { Faq, type FaqItem } from "@/components/marketing/faq";
+import { ReviewedBy } from "@/components/marketing/reviewed-by";
 import { JsonLd } from "@/components/seo/json-ld";
+import type { MedicalReview } from "@/lib/public/authors";
 import { FREE_FEATURES, TRIAL } from "@/lib/plans";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbs, faqPage, webPage } from "@/lib/seo/schema";
+import { breadcrumbs, drJanPerson, faqPage, webPage } from "@/lib/seo/schema";
 
 // Shared frame for the feature pages under /features. Each shows the feature working (a live
 // demo or real data), the problem it solves, how it works, who it helps, its limits, and how to
@@ -27,6 +29,8 @@ export type Feature = {
   limits: string[];
   tryLinks: { href: string; title: string; body: string }[];
   faq: FaqItem[];
+  /** Set only once Dr Jan has read the page. */
+  review?: MedicalReview;
 };
 
 export const featureMetadata = (f: Pick<Feature, "title" | "description" | "path">) => pageMetadata({ title: f.title, description: f.description, path: f.path });
@@ -45,6 +49,7 @@ export function FeaturePage({ f, demo, sample = true }: { f: Feature; demo: Reac
         title={f.h1}
         lead={<p>{f.lead}</p>}
         actions={<Actions primary={{ href: "/signup", label: "Create a free account" }} secondary={{ href: "/free-usmle-practice-test", label: "Free practice test" }} />}
+        note={f.review && <ReviewedBy review={f.review} />}
       />
 
       <Section eyebrow="See it work" title={f.demoTitle} intro={<p>{f.demoIntro}</p>}>
@@ -139,7 +144,14 @@ export function FeaturePage({ f, demo, sample = true }: { f: Feature; demo: Reac
         secondary={{ href: "/features/argo/demo", label: "See ARGO in action" }}
       />
 
-      <JsonLd graph={[breadcrumbs(crumbs), webPage({ path: f.path, name: `${f.title} | Argonaut USMLE`, description: f.description, crumbs }), faqPage(f.path, f.faq)]} />
+      <JsonLd
+        graph={[
+          breadcrumbs(crumbs),
+          webPage({ path: f.path, name: `${f.title} | Argonaut USMLE`, description: f.description, crumbs, review: f.review }),
+          faqPage(f.path, f.faq),
+          ...(f.review ? [drJanPerson()] : []),
+        ]}
+      />
     </ContentPage>
   );
 }

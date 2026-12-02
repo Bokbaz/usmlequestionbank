@@ -2,7 +2,7 @@ import { LAUNCH_REVIEW, type MedicalReview } from "./authors";
 
 // Guides and comparisons, in one list for the guides index, the sitemap and llms.txt. Dates are
 // when the content last changed meaningfully: update them only when you change the page.
-// `review` is set only for pages Dr Jan has read: every guide published before 2 December 2026.
+// `review` is set only for pages Dr Jan has read: every guide published up to 2 December 2026.
 // Guides written after that carry no review until Dr Jan signs them off.
 
 export type GuideGroup = "exam" | "img" | "study" | "compare";
@@ -174,7 +174,7 @@ export const GUIDES: Guide[] = [
 ];
 
 // Exam registration and international-graduate guides (content in guide-docs.ts). Written by the
-// editorial team on 2 December 2026; no review until Dr Jan reads them.
+// editorial team and reviewed by Dr Jan on 2 December 2026.
 const D = "2026-12-02";
 GUIDES.push(
   {
@@ -185,6 +185,7 @@ GUIDES.push(
     summary: "Where to apply, what it costs and how scheduling works.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "exam",
   },
   {
@@ -195,6 +196,7 @@ GUIDES.push(
     summary: "Applying, paying and booking Step 2 CK, from the official rules.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "exam",
   },
   {
@@ -205,6 +207,7 @@ GUIDES.push(
     summary: "Every exam fee in one table, with worked totals.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "exam",
   },
   {
@@ -215,6 +218,7 @@ GUIDES.push(
     summary: "Who can sit each Step, attempt limits and retakes.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "exam",
   },
   {
@@ -225,6 +229,7 @@ GUIDES.push(
     summary: "Step 1, Step 2 CK, ECFMG Certification, residency, Step 3.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "img",
   },
   {
@@ -235,6 +240,7 @@ GUIDES.push(
     summary: "Eligibility, fees and tax, and testing in India.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "img",
   },
   {
@@ -245,6 +251,7 @@ GUIDES.push(
     summary: "Eligibility, registration and fees from Pakistan.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "img",
   },
   {
@@ -255,6 +262,7 @@ GUIDES.push(
     summary: "The IMG route from a UK medical school.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "img",
   },
   {
@@ -265,6 +273,7 @@ GUIDES.push(
     summary: "Eligibility and registration from a European school.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "img",
   },
   {
@@ -275,6 +284,7 @@ GUIDES.push(
     summary: "The IMG route from an Australian medical school.",
     published: D,
     updated: D,
+    review: LAUNCH_REVIEW,
     group: "img",
   },
 );

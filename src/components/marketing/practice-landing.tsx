@@ -3,14 +3,19 @@ import { BarChart3, Check, Clock, Flag, ListChecks, Timer } from "lucide-react";
 import { Container, ContentPage, CtaBand, FactSheet, LinkRows, PageHero, Section, SourceNote } from "@/components/marketing/content";
 import { Faq, type FaqItem } from "@/components/marketing/faq";
 import { PracticeSetup, type SetupSubject } from "@/components/practice/practice-setup";
+import { ReviewedBy } from "@/components/marketing/reviewed-by";
 import { JsonLd } from "@/components/seo/json-ld";
+import { LAUNCH_REVIEW } from "@/lib/public/authors";
 import { EXAMS, OFFICIAL_CHECKED, type ExamKey } from "@/lib/exams";
 import { getBankStats, getHubData, getPublicQuestions } from "@/lib/public/content";
 import { indexableHubs } from "@/lib/public/hub-status";
 import { HUBS } from "@/lib/public/hubs";
 import { PRACTICE_PATH } from "@/lib/public/practice";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbs, faqPage, webPage } from "@/lib/seo/schema";
+import { breadcrumbs, drJanPerson, faqPage, webPage } from "@/lib/seo/schema";
+
+// The three practice test pages were reviewed by Dr Jan on 2 December 2026.
+const REVIEW = LAUNCH_REVIEW;
 
 // The free practice test landing pages: /free-usmle-practice-test and one per exam. These are
 // for people who want to sit a short test (a block, a timer, a score at the end), as opposed to
@@ -130,7 +135,11 @@ export async function PracticeLanding({ variant }: { variant: Variant }) {
             <p className="mt-3">{c.angle}</p>
           </>
         }
-        note={`${poolTotal.toLocaleString("en-US")} free questions in the pool. New free questions join as Daily Challenges finish.`}
+        note={
+          <>
+            {poolTotal.toLocaleString("en-US")} free questions in the pool. New free questions join as Daily Challenges finish. <ReviewedBy review={REVIEW} />
+          </>
+        }
       >
         <PracticeSetup exams={exams} subjects={subjects} pool={counts} />
       </PageHero>
@@ -225,7 +234,7 @@ export async function PracticeLanding({ variant }: { variant: Variant }) {
         secondary={{ href: "/features/argo/demo", label: "See ARGO in action" }}
       />
 
-      <JsonLd graph={[breadcrumbs(crumbs), webPage({ path, name: `${c.title} | Argonaut`, description: c.description, crumbs }), faqPage(path, faq)]} />
+      <JsonLd graph={[breadcrumbs(crumbs), webPage({ path, name: `${c.title} | Argonaut`, description: c.description, crumbs, review: REVIEW }), faqPage(path, faq), drJanPerson()]} />
     </ContentPage>
   );
 }

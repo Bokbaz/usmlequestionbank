@@ -1,5 +1,6 @@
 import { FlashcardDemo } from "@/components/marketing/feature-demos";
 import { FeaturePage, featureMetadata, type Feature } from "@/components/marketing/feature-page";
+import { LAUNCH_REVIEW } from "@/lib/public/authors";
 
 const F: Feature = {
   path: "/features/flashcards",
@@ -35,6 +36,8 @@ const F: Feature = {
     { href: "/free-usmle-practice-test", title: "Free practice test", body: "Answer real questions, no account needed" },
     { href: "/features/argo", title: "ARGO adaptive learning", body: "The engine that plans what you practice next" },
   ],
+  // Reviewed by Dr Jan on 2 December 2026.
+  review: LAUNCH_REVIEW,
   faq: [
     { q: "Are flashcards free?", a: "Yes, on any question you answer in the free trial or a Daily Challenge." },
     { q: "Can I edit a card?", a: "Cards are drafted for you from the question. If one reads badly, delete it and keep studying from the question itself." },
